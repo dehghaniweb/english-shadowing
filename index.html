@@ -39,6 +39,11 @@ button{transition:transform .08s,filter .15s}button:active{transform:scale(.95);
 .st{background:var(--canl);border:1px solid var(--can);border-inline-start:5px solid var(--org);color:#7a3300;padding:8px 12px;border-radius:12px;margin:8px 0;font-weight:600}
 .okm{background:#e3f4c8;border-inline-start:5px solid #5e9d1e;color:#244a05;padding:8px 12px;border-radius:12px;margin:8px 0;font-weight:600}
 .gbtn{background:var(--pis);color:var(--pd);border-color:var(--pis);font-weight:700}.ybtn{background:var(--can);color:#2b2600;border-color:var(--can);font-weight:700}
+button,nav button,.card[onclick]{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button{box-shadow:0 3px 0 rgba(0,0,0,.2);transition:transform .06s,box-shadow .06s,filter .1s}
+button:active,button.pr{transform:translateY(3px) scale(.98);box-shadow:0 0 0 rgba(0,0,0,.2);filter:brightness(.9)}
+nav button,.bk{box-shadow:none}nav button.pr{transform:scale(.9)}
+.ln.pr{filter:brightness(.92)}.card.pr{transform:scale(.985)}
 </style></head><body>
 <main id="m"></main><nav id="n"></nav><div id="ses" hidden></div><audio id="sil"></audio>
 <script>
@@ -64,16 +69,23 @@ function fixWav(u8){if(u8.length<44||u8[0]!=82||u8[1]!=73||u8[2]!=70||u8[3]!=70)
 function fixWavB64(b){const u=atob(b),a=new Uint8Array(u.length);for(let i=0;i<u.length;i++)a[i]=u.charCodeAt(i);const f=fixWav(a);if(f===a)return b;let t='';for(let i=0;i<f.length;i+=8192)t+=String.fromCharCode.apply(null,f.subarray(i,i+8192));return btoa(t)}
 function gAud(tx,vo,ac){const k='w2|'+vo+'|'+(ac||'')+'|'+tx;if(!pm.has(k))pm.set(k,(async()=>{let b=await idbG(k);if(!b){b=await ttsRetry(tx,vo,ac);idbS(k,b)}const u=atob(b),a=new Uint8Array(u.length);for(let i=0;i<u.length;i++)a[i]=u.charCodeAt(i);return mkUrls(a)})().catch(e=>{pm.delete(k);throw e}));return pm.get(k)}
 let cur=null,gBad=false,gFail=0,lastPlayErr='',lastMeta='',bsil=false;const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const GA=new Audio(),VAR=new Map();
-function playA(u,rate){return new Promise(res=>{try{speechSynthesis.cancel()}catch(e){}const a=GA;cur=a;a._stop=0;a.pause();let done=false;const fin=w=>{if(!done){done=true;if(w)lastPlayErr=w;res()}};
-let att=0;const go=src=>{const my=++att;a.src=src;a.playbackRate=rate;a.play().catch(e=>{if(my!==att)return;const alt=VAR.get(u);if(e&&e.name=='NotSupportedError'&&alt&&alt.length){go(alt.shift());return}fin('مرورگر اجازهٔ پخش صدا نداد ('+(e&&e.name)+')')})};
-a.onended=()=>fin();
-a.onerror=()=>{const alt=VAR.get(u);if(a.error&&a.error.code==4&&alt&&alt.length){go(alt.shift());return}fin('خطا در پخش صدا (کد '+(a.error?a.error.code:'?')+'؛ '+lastMeta+')')};
+const GA=new Audio(),VAR=new Map(),WORK=new Map();
+const ISSUE={stress:'تأکید این کلمه روی هجای درست نیست. اول گوش بده، بعد با تأکید بیشتر تکرار کن.',vowel:'صدای مصوت این کلمه را دقیق‌تر بگو.',ending:'صدای آخر کلمه را کامل و واضح بگو.',skipped:'این کلمه جا افتاد یا خیلی ضعیف گفته شد.',consonant:'یکی از صامت‌های این کلمه را دقیق نگفتی.',unclear:'این کلمه واضح نبود.',other:'تلفظ این کلمه را دوباره گوش بده و تکرار کن.'};
+async function sayWord(w){stopAll();await spk(w,.85,'')}
+function sniff(a){if(a.length<12)return '';if(a[0]==73&&a[1]==68&&a[2]==51)return 'audio/mpeg';if(a[0]==255&&(a[1]&224)==224)return 'audio/mpeg';if(a[0]==79&&a[1]==103&&a[2]==103&&a[3]==83)return 'audio/ogg';if(a[0]==102&&a[1]==76&&a[2]==97&&a[3]==67)return 'audio/flac';if(a[4]==102&&a[5]==116&&a[6]==121&&a[7]==112)return 'audio/mp4';return ''}
+function playA(u,rate){return new Promise(res=>{try{speechSynthesis.cancel()}catch(e){}const a=GA;cur=a;a._stop=0;a.pause();let done=false;const alts=(VAR.get(u)||[]).slice(),first=WORK.get(u)||u;let curSrc=first,att=0;const fin=w=>{if(!done){done=true;if(w)lastPlayErr=w;res()}};
+const go=src=>{const my=++att;curSrc=src;a.src=src;a.playbackRate=rate;a.play().catch(e=>{if(my!==att)return;if(e&&e.name=='NotSupportedError'&&alts.length){go(alts.shift());return}fin('مرورگر اجازهٔ پخش صدا نداد ('+(e&&e.name)+')')})};
+a.onended=()=>{if(curSrc!==u)WORK.set(u,curSrc);fin()};
+a.onerror=()=>{if(a.error&&a.error.code==4&&alts.length){go(alts.shift());return}fin('خطا در پخش صدا (کد '+(a.error?a.error.code:'?')+'؛ '+lastMeta+')')};
 a.onpause=()=>{if(a._stop||a.ended)return fin();a.play().catch(()=>fin())};
-go(u)})}
+go(first)})}
 function wrapPcm(a){let off=0;if(a.length>44&&a[0]==82&&a[1]==73){off=44;let p=12;const v=new DataView(a.buffer,a.byteOffset,a.byteLength);while(p+8<=a.length){const id=String.fromCharCode(a[p],a[p+1],a[p+2],a[p+3]),z=v.getUint32(p+4,true);if(id=='data'){off=p+8;break}p+=8+z+(z%2)}}
 const n=(a.length-off)&~1,o=new Uint8Array(44+n),d=new DataView(o.buffer),w=(q,t)=>{for(let i=0;i<4;i++)o[q+i]=t.charCodeAt(i)};w(0,'RIFF');d.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,24000,true);d.setUint32(28,48000,true);d.setUint16(32,2,true);d.setUint16(34,16,true);w(36,'data');d.setUint32(40,n,true);o.set(a.subarray(off,off+n),44);return o}
-function mkUrls(a){const riff=a.length>12&&a[0]==82&&a[1]==73&&a[2]==70&&a[3]==70,vs=(riff?[fixWav(a),a]:[a]).concat(a.length>=2000?[wrapPcm(a)]:[]),us=vs.map(x=>URL.createObjectURL(new Blob([x],{type:'audio/wav'})));VAR.set(us[0],us.slice(1));return us[0]}
+function mkUrls(a){const riff=a.length>12&&a[0]==82&&a[1]==73&&a[2]==70&&a[3]==70,ty=sniff(a);let vs;
+if(riff)vs=[[fixWav(a),'audio/wav'],[a,'audio/wav']].concat(a.length>=2000?[[wrapPcm(a),'audio/wav']]:[]);
+else if(ty)vs=[[a,ty]];
+else vs=a.length>=2000?[[wrapPcm(a),'audio/wav'],[a,'audio/wav']]:[[a,'audio/wav']];
+const us=vs.map(x=>URL.createObjectURL(new Blob([x[0]],{type:x[1]})));VAR.set(us[0],us.slice(1));return us[0]}
 function bspk(tx,rate,lang){return new Promise(res=>{bsil=false;const t0=Date.now(),u=new SpeechSynthesisUtterance(tx);u.lang=lang||'en-US';u.rate=rate;const vs=speechSynthesis.getVoices(),v=vs.find(v=>v.name==S.voice)||vs.find(v=>lang&&v.lang.replace('_','-')==lang);if(v)u.voice=v;const f=setTimeout(res,tx.length*130/rate+4000);u.onend=u.onerror=()=>{clearTimeout(f);if(tx.length>15&&Date.now()-t0<400)bsil=true;if(tx.length>15&&Date.now()-t0<400&&!stm.includes('⚠'))setSt((stm?stm+' ':'')+'⚠ صدای مرورگر خروجی نداد. حجم رسانهٔ گوشی را چک کن. اگر درست بود، موتور TTS گوشی انگلیسی ندارد؛ پس باید اتصال Gemini درست شود (بیشتر ← تست صدا).');res()};speechSynthesis.speak(u)})}
 async function spk(tx,rate,sp){const ac=accOf(sp);if(S.url&&S.g&&!gBad){try{const r=await playA(await gAud(tx,sp=='B'?'Puck':'Kore',ac),rate);if(lastPlayErr){const m=lastPlayErr;lastPlayErr='';throw new Error(m)}gFail=0;return r}catch(e){if(++gFail>=3)gBad=true;setSt('صدای Gemini برای یک جمله پخش نشد: '+e.message)}}
 const r2=await bspk(tx,rate,ACCX[ac][1]);if(bsil&&ses)ses.dead=true;return r2}
@@ -124,7 +136,7 @@ let stm='';const setSt=t=>{stm=t;const e=$('#st');if(e){e.textContent=t;e.hidden
 const fa_=(t,i)=>(t.fa&&t.fa[i])||(FA[t.id]||[])[i]||'';
 function trT(i){const e=$('#f'+i);if(e)e.hidden=!e.hidden}
 const URLRE=/^https:\/\/script\.google\.com\/(a\/[^\/]+\/)?macros\/s\/[^\s\/]+\/exec$/;
-async function saveUrl(){const o=$('#us');S.url=$('#ui').value.trim();save();if(!URLRE.test(S.url)){o.innerHTML='<span class=err>این آدرس درست نیست. باید با https://script.google.com/macros/s/ شروع و با /exec تمام شود (همان «Web app URL» بعد از Deploy).</span>';return}o.textContent='در حال تست…';try{await api({a:'ping'});o.textContent='✅ بک‌اند وصل است و کلید Gemini پیدا شد.'}catch(e){o.innerHTML='<span class=err>'+fx(e.message)+'</span>'}}
+async function saveUrl(){const o=$('#us');S.url=$('#ui').value.trim();save();if(!URLRE.test(S.url)){o.innerHTML='<span class=err>این آدرس درست نیست. باید با https://script.google.com/macros/s/ شروع و با /exec تمام شود (همان «Web app URL» بعد از Deploy).</span>';return}o.textContent='در حال تست…';try{const pr=await api({a:'ping'});o.textContent='✅ بک‌اند وصل است و کلید Gemini پیدا شد. '+(pr.db?'پایگاه داده: وصل است.':'پایگاه داده: هنوز وصل نیست؛ پیشرفت فقط روی همین گوشی ذخیره می‌شود.')}catch(e){o.innerHTML='<span class=err>'+fx(e.message)+'</span>'}}
 async function tB(){const o=$('#us2'),t=Date.now();o.textContent='گوش بده…';await bspk('Hello, this is a sound test.',1);o.textContent=Date.now()-t<500?'❌ صدای مرورگر خروجی نداد. حجم رسانهٔ گوشی را چک کن؛ اگر درست بود، موتور TTS گوشی انگلیسی ندارد.':'✅ صدای مرورگر پخش شد (اگر نشنیدی، حجم رسانه را بالا ببر).'}
 async function tG(){const o=$('#us2');o.textContent='در حال ساخت صدا (چند ثانیه)…';try{await playA(await gAud('Hello, this is a sound test.','Kore','off'),1);if(lastPlayErr){const m=lastPlayErr;lastPlayErr='';throw new Error(m)}o.textContent='✅ صدای Gemini ساخته و پخش شد (اگر نشنیدی، حجم رسانه را بالا ببر).'}catch(e){o.innerHTML='<span class=err>'+fx(e.message)+'</span>'}}
 const TOP_I=[['Hometown','شهر من'],['Work or study','کار یا تحصیل'],['Family and friends','خانواده و دوستان'],['Food and cooking','غذا و آشپزی'],['Travel','سفر'],['Technology','فناوری'],['Weather and seasons','آب‌وهوا و فصل‌ها'],['Health and exercise','سلامت و ورزش'],['Free time and hobbies','اوقات فراغت'],['Environment','محیط زیست'],['Education','آموزش'],['Shopping and money','خرید و پول']];
@@ -215,7 +227,7 @@ const b64=bl=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.s
 async function fbAll(){const o=$('#fbr');if(!o||!ses)return;const ks=Object.keys(ses.rb).map(Number).sort((a,b)=>a-b);
 if(!ks.length){o.innerHTML='<div class=st>هنوز صدایی ضبط نشده است. اول «گوش و تکرار» را اجرا کن.</div>';return}
 if(!S.url){o.innerHTML='<div class=st>برای خطایابی، آدرس بک‌اند را در «بیشتر» وارد کن.</div>';return}
-const res=[],line=r=>'<div class=fb><span class=enl>'+(r.err?'❌ ':r.ok?'✅ ':'⚠️ ')+esc(ses.t.lines[r.n-1][1])+'</span>'+(r.err?'<div class=err dir=auto>'+fx(r.err)+'</div>':(r.words||[]).map(x=>'<div class=enl><b>'+esc(x.w)+'</b></div><div dir=auto>'+fx(x.tip)+'</div>').join(''))+'</div>';
+const res=[],line=r=>'<div class=fb><span class=enl>'+(r.err?'❌ ':r.ok?'✅ ':'⚠️ ')+esc(ses.t.lines[r.n-1][1])+' <button class=lp onclick="one('+(r.n-1)+')">▶</button></span>'+(r.err?'<div class=err dir=auto>'+fx(r.err)+'</div>':(r.words||[]).map(x=>'<div class=enl><b>'+esc(x.w)+'</b> <button class=lp data-w="'+esc(x.w)+'" onclick="sayWord(this.dataset.w)">▶ تلفظ درست</button></div><div dir=auto>'+(ISSUE[x.issue]||(x.tip?fx(x.tip):ISSUE.other))+'</div>').join(''))+'</div>';
 for(let k=0;k<ks.length;k++){const i=ks[k];o.innerHTML='<div class=st>در حال گوش‌دادن به صدای تو: جملهٔ '+fa(k+1)+' از '+fa(ks.length)+'…</div>'+res.map(line).join('');
 try{const r=(await api({a:'pron1',text:ses.t.lines[i][1],audio:await b64(await toWav(ses.rb[i]))},90000)).fb;res.push({n:i+1,ok:r.ok,words:r.words})}catch(e){res.push({n:i+1,err:e.message})}}
 const good=res.filter(x=>!x.err);let sum='';
@@ -269,6 +281,8 @@ function sesUI(){const s=ses;$('#ses').hidden=false;$('#ses').innerHTML=`<div><b
 <small class=mut>روی جمله بزن تا ترجمه بیاید.</small>
 ${s.t.lines.map((l,i)=>`<div onclick="trT(${i})"><p class=ln id=l${i}>${l[0]?`<b>${l[0]}:</b> `:''}${l[1]} <button class=lp onclick="event.stopPropagation();one(${i})">${svg('<path d="M7 4l13 8-13 8z" fill="currentColor"/>',12)}</button><button class=lp id=m${i} ${s.rc&&s.rc[i]?'':'hidden'} onclick="event.stopPropagation();mine(${i})">${svg(IC.talk,12)} صدای من</button></p><div class=tr id=f${i} hidden>${esc(fa_(s.t,i)||'ترجمه برای این متن ذخیره نشده.')}</div></div>`).join('')}
 <div id=fbr></div><button class=gbtn onclick="fbAll()">خطایابی تلفظ من</button><button class=ybtn onclick="sendBank(ses.t)">ارسال درس به تلگرام</button><p id=bs class=mut></p><button class="big pri" onclick="finish()">پایان درس</button></div>`;syncPP()}
+
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button,.ln,.card[onclick]');if(b){b.classList.add('pr');setTimeout(()=>b.classList.remove('pr'),200);if(navigator.vibrate)try{navigator.vibrate(12)}catch(x){}}},{passive:true});
 
 theme();speechSynthesis.onvoiceschanged=()=>{if(tab=='more')render()};render();pull().then(()=>{if(S.url&&S.cd!=day())coachGet()});
 </script></body></html>
