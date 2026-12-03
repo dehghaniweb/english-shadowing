@@ -44,15 +44,22 @@ button{box-shadow:0 3px 0 rgba(0,0,0,.2);transition:transform .06s,box-shadow .0
 button:active,button.pr{transform:translateY(3px) scale(.98);box-shadow:0 0 0 rgba(0,0,0,.2);filter:brightness(.9)}
 nav button,.bk{box-shadow:none}nav button.pr{transform:scale(.9)}
 .ln.pr{filter:brightness(.92)}.card.pr{transform:scale(.985)}
+.grow{display:flex;justify-content:space-between;margin-top:10px}.cnt{font-weight:700;color:#7a3300}
+.nv{display:flex;gap:6px;margin:8px 0}.nv button{flex:1}button:disabled{opacity:.45;box-shadow:none!important}
+.tr{color:#b45309}
+button:active,button.pr{transform:translateY(3px);box-shadow:inset 0 5px 10px rgba(0,0,0,.4)!important;filter:brightness(.93)}
+nav button:active,nav button.pr{transform:translateY(2px);box-shadow:inset 0 4px 9px rgba(0,0,0,.32)!important}
+.ln.pr,.card.pr{box-shadow:inset 0 4px 10px rgba(0,0,0,.3);transform:translateY(2px);filter:none}
+.bk:active,.bk.pr{box-shadow:inset 0 3px 8px rgba(0,0,0,.28)!important}
 </style></head><body>
 <main id="m"></main><nav id="n"></nav><div id="ses" hidden></div><audio id="sil"></audio>
 <script>
 const $=s=>document.querySelector(s),fa=n=>String(n),esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-const K='shadowing_v1',D={hist:[],t0:'',tg:true,acc:'off',days:[],lines:0,mins:0,vocab:{},done:{},theme:'auto',rate:1,voice:'',url:'',g:true,gen:[],lv:'A2',td:{d:'',sh:0,ans:0,rv:0},mist:[],pw:[],rec:[],pin:'',coach:null,cd:'',track:'ielts'};
+const K='shadowing_v1',D={hist:[],t0:'',tg:true,acc:'off',days:[],lines:0,mins:0,vocab:{},done:{},theme:'auto',rate:1,voice:'',url:'',g:true,gen:[],lv:'A2',td:{d:'',sh:0,ans:0,rv:0,cv:0},mist:[],pw:[],rec:[],pin:'',coach:null,cd:'',track:'ielts'};
 let S;try{S={...D,...JSON.parse(localStorage.getItem(K)||'{}')}}catch(e){S={...D}}S.acc='off';S.g=true;if(!S.days.length)S.lv='A2';
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const td=()=>{if(S.td.d!=day())S.td={d:day(),sh:0,ans:0,rv:0};return S.td},chk=b=>b?'✅':'⬜';
+const td=()=>{if(S.td.d!=day())S.td={d:day(),sh:0,ans:0,rv:0,cv:0};return S.td},chk=b=>b?'✅':'⬜';
 const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return day(d)};
 function streak(){let c=0,d=new Date();if(!S.days.includes(day(d)))d.setDate(d.getDate()-1);while(S.days.includes(day(d))){c++;d.setDate(d.getDate()-1)}return c}
 const gap=()=>S.days.length?Math.round((new Date(day())-new Date([...S.days].sort().pop()))/864e5):0;
@@ -114,11 +121,11 @@ const MODES=[['sp1','IELTS Speaking Part 1','سؤال و جواب کوتاه'],[
 const mLab=m=>MODES.find(x=>x[0]==m)||MODES[0];
 let tk={mode:'',h:[],q:'',busy:false,fb:null,lis:false,err:''};
 async function tSay(){if(!tk.q)return;const ac=ta(),n=$('#snd');if(n)n.hidden=true;if(S.url&&S.g){try{await playA(await gAud(tk.q,'Kore',ac),1);if(lastPlayErr){const m=lastPlayErr;lastPlayErr='';throw new Error(m)}return}catch(e){await bspk(tk.q,1,ACCX[ac][1]);const n2=$('#snd');if(n2){n2.hidden=false;n2.innerHTML=fx('صدای Gemini پخش نشد: '+e.message)+(bsil?'<div>صدای گوشی هم خروجی ندارد.</div>':'')}return}}bspk(tk.q,1,ACCX[ac][1])}
-async function tAsk(){tk.busy=true;tk.err='';render();try{tk.q=(await api({a:'chat',mode:tk.mode,topic:tk.topic,h:tk.h})).q}catch(e){tk.err=e.message}tk.busy=false;render();tSay()}
+async function tAsk(){tk.busy=true;tk.err='';render();try{const r=await api({a:'chat',mode:tk.mode,topic:tk.topic,h:tk.h});tk.q=r.q;tk.qfa=r.fa||'';tk.vi=null}catch(e){tk.err=e.message}tk.busy=false;render();tSay()}
 function tStart(m,topic){tk={mode:m,topic:topic||'',h:[],q:'',busy:false,fb:null,lis:false,stt:false,err:'',t0:Date.now(),pick:''};tAsk()}
 function tPick(m){if(m=='job')return tStart(m,'');tk={...tk,pick:m};render()}
 function tStartI(i){const L=tk.pick=='site'?TOP_T:TOP_I;tStart(tk.pick,i<0?'':L[i][0])}
-function tSend(a){a=(a||'').trim();if(!a||tk.busy)return;tk.h.push({q:tk.q,a});tk.lastBlob=null;td().ans++;save();if(tk.h.length>=(tk.mode=='sp2'?2:5)){tFb();return}tAsk()}
+function tSend(a){a=(a||'').trim();if(!a||tk.busy)return;tk.h.push({q:tk.q,qfa:tk.qfa,a});tk.lastBlob=null;td().ans++;save();if(tk.h.length>=(tk.mode=='sp2'?2:5)){tFb();return}tAsk()}
 async function toWavR(blob,R){const ac=new (window.AudioContext||window.webkitAudioContext)(),buf=await ac.decodeAudioData(await blob.arrayBuffer()),n=Math.ceil(buf.duration*R),oc=new OfflineAudioContext(1,n,R),sr=oc.createBufferSource();sr.buffer=buf;sr.connect(oc.destination);sr.start();const d=(await oc.startRendering()).getChannelData(0),b=new DataView(new ArrayBuffer(44+n*2)),w=(o,t)=>[...t].forEach((c,i)=>b.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');b.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,R,true);b.setUint32(28,R*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,'data');b.setUint32(40,n*2,true);for(let i=0;i<n;i++)b.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);try{ac.close()}catch(e){}return new Blob([b.buffer],{type:'audio/wav'})}
 async function tMic(){if(tk.lis){if(tk.stopRec)tk.stopRec();return}
 stopAll();tk.err='';tk.lis=true;render();
@@ -130,7 +137,7 @@ if(!bl||!heard){tk.err='صدایی شنیده نشد. دوباره امتحان 
 tk.lastBlob=bl;await sttSend(bl)}
 async function sttSend(bl){tk.err='';tk.busy=true;tk.stt=true;render();
 try{const w=await toWavR(bl,12000),r=await api({a:'stt',audio:await b64(w)},120000);tk.busy=false;tk.stt=false;const tx=(r.text||'').trim();if(!tx){tk.err='صدا تبدیل به متن نشد. دوباره بفرست یا جواب را تایپ کن.';render();return}tk.lastBlob=null;tSend(tx)}catch(e){tk.busy=false;tk.stt=false;tk.err=/اتصال به بک|قطع شد|دیر جواب/.test(e.message)?'ارسال صدا قطع شد. صدای تو ذخیره است؛ دوباره بفرست یا جواب را تایپ کن.':e.message;render()}}
-async function tFb(){if(!tk.h.length)return;tk.busy=true;tk.err='';render();try{tk.fb=(await api({a:'fb',mode:tk.mode,topic:tk.topic,h:tk.h})).fb;tk.fb.items.forEach(i=>S.mist.push({s:i.said,b:i.better,w:i.why,d:day()}));S.mist=S.mist.slice(-40);markDay(Math.max(1,Math.round((Date.now()-tk.t0)/6e4)));push()}catch(e){tk.err=e.message}tk.busy=false;render()}
+async function tFb(){if(!tk.h.length)return;tk.busy=true;tk.err='';render();try{tk.fb=(await api({a:'fb',mode:tk.mode,topic:tk.topic,h:tk.h})).fb;tk.fb.items.forEach(i=>S.mist.push({s:i.said,b:i.better,w:i.why,d:day()}));S.mist=S.mist.slice(-40);markDay(Math.max(1,Math.round((Date.now()-tk.t0)/6e4)));td().cv=(td().cv||0)+1;save();push();if(S.tg)(t=>setTimeout(()=>sendTalkBank(t),60))(tk)}catch(e){tk.err=e.message}tk.busy=false;render()}
 async function genT(){const b=$('#gb');b.disabled=true;b.textContent='در حال ساخت…';try{const o=(await api({a:'gen',track:S.track,level:S.lv,topic:$('#gt').value})).text;S.gen.unshift({id:'g'+Date.now(),track:S.track,title:o.t,tf:o.tf||'متن ساخته‌شده',level:S.lv,lines:o.lines.map((l,i)=>[o.dlg?(i%2?'B':'A'):0,l]),fa:o.fa||[],vocab:o.vocab.map(v=>[v[0],v[1]])});S.gen=S.gen.slice(0,40);const _g=S.gen[0];setTimeout(()=>{if(S.tg)sendBank(_g,true)},50);save();render()}catch(e){b.disabled=false;b.textContent='بساز';$('#ge').textContent=e.message}}
 let stm='';const setSt=t=>{stm=t;const e=$('#st');if(e){e.textContent=t;e.hidden=!t}};
 const fa_=(t,i)=>(t.fa&&t.fa[i])||(FA[t.id]||[])[i]||'';
@@ -282,7 +289,49 @@ function sesUI(){const s=ses;$('#ses').hidden=false;$('#ses').innerHTML=`<div><b
 ${s.t.lines.map((l,i)=>`<div onclick="trT(${i})"><p class=ln id=l${i}>${l[0]?`<b>${l[0]}:</b> `:''}${l[1]} <button class=lp onclick="event.stopPropagation();one(${i})">${svg('<path d="M7 4l13 8-13 8z" fill="currentColor"/>',12)}</button><button class=lp id=m${i} ${s.rc&&s.rc[i]?'':'hidden'} onclick="event.stopPropagation();mine(${i})">${svg(IC.talk,12)} صدای من</button></p><div class=tr id=f${i} hidden>${esc(fa_(s.t,i)||'ترجمه برای این متن ذخیره نشده.')}</div></div>`).join('')}
 <div id=fbr></div><button class=gbtn onclick="fbAll()">خطایابی تلفظ من</button><button class=ybtn onclick="sendBank(ses.t)">ارسال درس به تلگرام</button><p id=bs class=mut></p><button class="big pri" onclick="finish()">پایان درس</button></div>`;syncPP()}
 
-document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button,.ln,.card[onclick]');if(b){b.classList.add('pr');setTimeout(()=>b.classList.remove('pr'),200);if(navigator.vibrate)try{navigator.vibrate(12)}catch(x){}}},{passive:true});
+(()=>{let el=null,t0=0;const off=()=>{if(!el)return;const e=el;el=null;setTimeout(()=>e.classList.remove('pr'),Math.max(0,150-(Date.now()-t0)))};
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button,.ln,.card[onclick]');if(b&&!b.disabled){el=b;t0=Date.now();b.classList.add('pr');if(navigator.vibrate)try{navigator.vibrate(12)}catch(x){}}},{passive:true});
+['pointerup','pointercancel','touchend','touchcancel'].forEach(n=>document.addEventListener(n,off,{passive:true}))})();
+
+// ---- هدف روزانه، گفتگوی قابل‌پیمایش، ترجمه، ذخیرهٔ خودکار گفتگو ----
+const GOAL={lesson:1,talk:3};
+V.home=()=>{const dn=dayNo(),t=td(),n1=t.sh||0,n2=t.cv||0,done=n1>=GOAL.lesson&&n2>=GOAL.talk,c=S.url&&S.cd==day()&&S.coach,row=(l,n,m)=>`<div class=grow><span>${l}</span><span class=cnt dir=ltr>${n} / ${m}</span></div><div class=pbar><i style="width:${Math.min(100,Math.round(n/m*100))}%"></i></div>`;
+return `<h1>امروز</h1><div class="card hero"><b>روز ${dn}</b>&nbsp;از&nbsp;90<div><small>زنجیرهٔ تمرین: ${streak()} روز</small></div><div class=pbar><i style="width:${Math.min(100,Math.round(dn/90*100))}%"></i></div></div>`
++(S.url?'':'<p class=note>برای شروع، آدرس بک‌اند را در «بیشتر» وارد کن.</p>')
++`<div class=card><b>هدف امروز</b>${row('درس',n1,GOAL.lesson)}${row('تمرین صحبت',n2,GOAL.talk)}${done?'<div class=okm>هدف امروز کامل شد ✅</div>':''}</div>`
++(S.url&&!c?'<p class=mut>برنامهٔ امروز آماده نیست… <button onclick="coachGet()">دوباره</button></p>':'')
++`<button class="big pri" onclick="todayLesson()"><span>${n1>=GOAL.lesson?'✓ ':''}شروع درس امروز</span><span class=enl>${esc(c?c.shadow.topic:next().title)}</span></button>`
++`<button class=big onclick="todayTalk()"><span>${n2>=GOAL.talk?'✓ ':''}شروع تمرین صحبت</span><span class=enl>${esc(mLab(c&&c.talk&&c.talk.mode?c.talk.mode:'sp1')[1])}</span></button><p id=ce class=mut></p>`};
+const cvCard=()=>{const n=td().cv||0;return `<div class=card><b>هدف امروز: ${GOAL.talk} گفتگو</b><div class=grow><span>انجام‌شده</span><span class=cnt dir=ltr>${n} / ${GOAL.talk}</span></div><div class=pbar><i style="width:${Math.min(100,Math.round(n/GOAL.talk*100))}%"></i></div></div>`};
+function tTr(i){tk.trs=tk.trs||{};tk.trs[i]=!tk.trs[i];render()}
+function tNav(d){const L=tk.h.length+(tk.q?1:0)-1,c=tk.vi==null?L:tk.vi;let v=Math.max(0,Math.min(L,c+d));tk.vi=v==L?null:v;render()}
+async function tSayAt(i){const qs=tk.h.map(x=>x.q).concat(tk.q?[tk.q]:[]);if(i>=qs.length-1)return tSay();stopAll();await spk(qs[i],1,'')}
+function talkEnd(){const f=tk.fb,n=td().cv||0,left=Math.max(0,GOAL.talk-n);
+return `<h1>پایان گفتگو</h1><div class=okm>گفتگوی ${n} از ${GOAL.talk} امروز تمام شد ✅${left?'':'<br>هدف گفتگوی امروز کامل شد'}</div><div class=card dir=auto>${fx(f.summary)}</div>`
++f.items.map(i=>`<div class=fb><div class="enl bad">${esc(i.said)}</div><div class=enl><b>${esc(i.better)}</b> <button class=lp data-w="${esc(i.better)}" onclick="sayWord(this.dataset.w)">▶</button></div><div dir=auto>${fx(i.why)}</div></div>`).join('')
++(f.lesson&&f.lesson.rule?`<div class=card><b>نکتهٔ آموزشی</b><div dir=auto>${fx(f.lesson.rule)}</div><div class=enl><b>${esc(f.lesson.example||'')}</b></div></div>`:'')
++`<div id=tbs></div>`+(left?`<button class="big pri" onclick="tk.mode='';tk.fb=null;render()">گفتگوی بعدی (${left} مانده)</button>`:`<button class="big pri" onclick="tk.mode='';tk.fb=null;render()">بازگشت</button>`)}
+function talkConv(){const its=tk.h.map(x=>({q:x.q,fa:x.qfa||'',a:x.a})).concat(tk.q?[{q:tk.q,fa:tk.qfa||'',a:null}]:[]),last=its.length-1,vi=tk.vi==null?last:Math.min(Math.max(tk.vi,0),last),cur=vi===last,it=its[vi]||{q:'',fa:'',a:null},m=mLab(tk.mode),n=(td().cv||0)+1;
+let h=`<h1 class=en2>${m[1]}</h1><div class=st>گفتگوی ${n} از ${GOAL.talk} امروز</div>`;
+if(tk.busy)h+='<p class=st>'+(tk.stt?'در حال تبدیل صدای تو به متن…':'در حال فکرکردن…')+'</p>';
+else if(it.q)h+=`<div class=card><div class=enl onclick="tTr(${vi})">${esc(it.q)}</div>${tk.trs&&tk.trs[vi]?`<div class=tr dir=auto>${esc(it.fa||'ترجمه ذخیره نشده.')}</div>`:''}<div class=nv><button ${vi<=0?'disabled':''} onclick="tNav(-1)">قبلی</button><button onclick="tSayAt(${vi})">پخش</button><button ${cur?'disabled':''} onclick="tNav(1)">بعدی</button></div><small class=mut>سؤال ${vi+1} از ${its.length} · روی سؤال بزن تا ترجمه بیاید</small></div><p id=snd class=note hidden></p>`;
+if(!cur&&it.a!=null)h+=`<div class=card><small class=mut>جواب تو:</small><div class=enl><b>${esc(it.a)}</b></div></div>`;
+if(cur&&tk.h.length&&!tk.busy)h+=`<div class=card><small class=mut>جواب قبلی تو (نوشته‌شده از صدایت):</small><div class=enl><b>${esc(tk.h[tk.h.length-1].a)}</b></div></div>`;
+if(cur&&tk.mode=='sp2'&&!tk.h.length&&tk.q&&!tk.busy)h+='<p class=note>یک دقیقه فکر کن؛ بعد دکمه را بزن و 1 تا 2 دقیقه حرف بزن. وقتی تمام شد، دوباره دکمه را بزن.</p>';
+if(cur&&tk.q&&!tk.busy)h+=`<button class="mic pri ${tk.lis?'on':''}" onclick="tMic()">${tk.lis?'تمام شد':'جواب بده'}</button>${tk.lis?'<div class=lvl><i id=lvl></i></div><p class=st>در حال ضبط… وقتی تمام شد، چند ثانیه ساکت بمان یا دکمه را بزن.</p>':''}<input id=ti dir=ltr placeholder="Type your answer" onkeydown="if(event.key=='Enter')tSend(this.value)"><button onclick="tSend($('#ti').value)">ارسال</button>`;
+if(tk.err)h+=`<p class=err dir=auto>${fx(tk.err)}</p>${tk.lastBlob?'<button class=gbtn onclick="sttSend(tk.lastBlob)">دوباره بفرست (همان صدا)</button>':'<button onclick="tAsk()">تلاش دوباره</button>'}`;
+if(tk.h.length)h+=`<button class="big gbtn" onclick="tFb()">پایان گفتگو و بازخورد (${tk.h.length} جواب)</button>`;
+return h}
+V.talk=()=>{if(!S.url)return '<h1>گفتگو</h1><p class=note>برای گفتگو با Gemini، آدرس بک‌اند را در بخش «بیشتر» وارد کن.</p>';
+if(tk.pick)return `<h1>موضوع را انتخاب کن</h1><div class=en2><b>${mLab(tk.pick)[1]}</b></div>${chips(tk.pick=='site'?TOP_T:TOP_I,'tStartI')}<button class="big pri" onclick="tStartI(-1)">موضوع تصادفی</button><button onclick="tk.pick='';render()">برگشت</button>`;
+if(!tk.mode)return `<h1>گفتگو</h1>${cvCard()}<p class=mut>او سؤال می‌پرسد، تو با صدا جواب می‌دهی و در پایان غلط‌هایت را می‌گوید.</p>${MODES.map(m=>`<button class=big onclick="tStart('${m[0]}','')"><div class="en2 bt"><b>${m[1]}</b></div><small>${m[2]}</small></button>`).join('')}`;
+if(tk.fb)return talkEnd();return talkConv()};
+async function sendTalkBank(t){if(!t||!t.fb||!t.h.length)return;const msg=m=>{const o=$('#tbs');if(o)o.innerHTML=m};
+try{msg('<div class=st>در حال ساخت فایل گفتگو برای تلگرام…</div>');const L=[];
+for(const x of t.h){let a='';try{a=await gB64(x.q,'Kore','off')}catch(e){}L.push({s:'Q',e:x.q,f:x.qfa||'',a:a,n:a?0:1});L.push({s:'You',e:x.a,f:'',a:'',n:1})}
+t.fb.items.forEach(i=>L.push({s:'Better',e:i.better,f:i.why,a:'',n:1}));
+const m=mLab(t.mode),f=t.fb,r=(await api({a:'bankSend',kind:'talk',title:'Conversation: '+m[1],tf:'گفتگوی تمرینی',level:S.lv,track:(t.mode=='site'||t.mode=='job')?'tech':'ielts',lines:L,vocab:f.lesson&&f.lesson.rule?[[f.lesson.example||'',f.lesson.rule]]:[],acc:{}},120000)).info;
+msg('<div class=okm>✅ فایل گفتگو به کانال رفت:<code class=enl>'+esc(r.name)+'</code></div>')}catch(e){msg('<div class=err dir=auto>'+fx(e.message)+'</div>')}}
 
 theme();speechSynthesis.onvoiceschanged=()=>{if(tab=='more')render()};render();pull().then(()=>{if(S.url&&S.cd!=day())coachGet()});
 </script></body></html>
