@@ -339,7 +339,7 @@ addEventListener('online',()=>{if(S.url&&S.dirty)push()});
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 // ---- زبان‌ها، صدا و لهجه، تمرین جمله‌های ضعیف ----
-const LANGS={en:{n:'English',fa:'انگلیسی',bcp:'en-US',exam:'IELTS'},es:{n:'Spanish',fa:'اسپانیایی',bcp:'es-ES',exam:'DELE'},fr:{n:'French',fa:'فرانسوی',bcp:'fr-FR',exam:'DELF'},de:{n:'German',fa:'آلمانی',bcp:'de-DE',exam:'Goethe'},it:{n:'Italian',fa:'ایتالیایی',bcp:'it-IT',exam:'CILS'},tr:{n:'Turkish',fa:'ترکی استانبولی',bcp:'tr-TR',exam:'TYS'},ru:{n:'Russian',fa:'روسی',bcp:'ru-RU',exam:'TORFL'},ar:{n:'Arabic',fa:'عربی',bcp:'ar-SA',exam:'Arabic exam'}};
+const LANGS={en:{n:'English',fa:'انگلیسی',bcp:'en-US',exam:'IELTS'},es:{n:'Spanish',fa:'اسپانیایی',bcp:'es-ES',exam:'DELE'},fr:{n:'French',fa:'فرانسوی',bcp:'fr-FR',exam:'DELF'},de:{n:'German',fa:'آلمانی',bcp:'de-DE',exam:'Goethe'},it:{n:'Italian',fa:'ایتالیایی',bcp:'it-IT',exam:'CILS'},tr:{n:'Turkish',fa:'ترکی استانبولی',bcp:'tr-TR',exam:'TYS'},nl:{n:'Dutch',fa:'هلندی',bcp:'nl-NL',exam:'NT2'},ru:{n:'Russian',fa:'روسی',bcp:'ru-RU',exam:'TORFL'},ar:{n:'Arabic',fa:'عربی',bcp:'ar-SA',exam:'Arabic exam'}};
 const LG=LANGS[LANG_ID]||LANGS.en;
 MODES.forEach(m=>{m[1]=m[1].replace('IELTS',LG.exam)});
 if(S.acc!='off'&&S.acc!='mix'&&!ACC[S.acc])S.acc='off';if(LANG_ID!='en')S.acc='off';
