@@ -58,6 +58,16 @@ html,body{max-width:100%;overflow-x:hidden}main{min-width:0;max-width:100%}
 button.btn-talk{background:#2d7ff9;color:#fff;border-color:#1b5fc9}button.btn-exam{background:#7c4dff;color:#fff;border-color:#5a33cc}button.btn-listen{background:#14b8a6;color:#042f2a;border-color:#0e8a7c}
 .exam-card{background:#efe9ff;border-color:#cdbdff}
 /* ---- مسیر امروز، پخش‌کنندهٔ گوش دادن، مرور لغت، پیام کوتاه ---- */
+.stk{position:sticky;top:0;z-index:8;background:var(--bg);padding:8px 0 6px;box-shadow:0 8px 10px -9px rgba(0,0,0,.45)}
+.stk .turn{position:static;margin:8px 0 0}
+#ctl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#ctl.idle{grid-template-columns:1.4fr 1fr}
+#ctl button{margin:0;padding:10px 4px;font-size:14px;font-weight:800;border-radius:14px;display:flex;flex-direction:column;align-items:center;line-height:1.25}#ctl button span{font-size:20px}
+#ctl.idle button{flex-direction:row;justify-content:center;font-size:16px;padding:14px 6px}
+#ctl .b-st{background:#d94a10;color:#fff;border-color:#b53b0a}
+#ctl .b-pv{background:#dbeafe;color:#1e40af;border-color:#aac8f5}
+#ctl .b-rp{background:#ede9fe;color:#5b21b6;border-color:#cbbdf7}
+#ctl .b-nx{background:#dcfce7;color:#166534;border-color:#a8e3bb}
+
 .step{margin:16px 0 4px}
 .sh{display:flex;align-items:center;gap:10px;margin-bottom:2px}.sh b{flex:1}
 .sn{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;font-weight:800;background:var(--line);color:var(--mut)}
@@ -215,7 +225,7 @@ rev:()=>{const d=due();if(!d.length)return '<h1>مرور</h1><p>امروز کا�
 more:()=>{let h='';for(let i=13;i>=0;i--)h+=`<span class="${S.days.includes(addDays(-i))?'y':''}"></span>`;return `<h1>پیشرفت</h1><div class=card>روزهای تمرین: <b>${fa(S.days.length)}</b><br>زنجیرهٔ فعلی: <b>${fa(streak())}</b> روز<br>خط‌های تکرارشده: <b>${fa(S.lines)}</b><br>دقیقه‌های تمرین: <b>${fa(S.mins)}</b><div class=dots>${h}</div></div><h2>تنظیمات</h2>
 <div class=card><b>رنگ اپ</b><div class=chips><button class="${S.theme!='can'?'on':''}" onclick="S.theme='pis';save();theme();render()"><span class=dot style="background:#a6d36a"></span>پسته‌ای</button><button class="${S.theme=='can'?'on':''}" onclick="S.theme='can';save();theme();render()"><span class=dot style="background:#ffe25a"></span>قناری</button></div></div>
 <div class=card><b>کانال تلگرام</b><br><label><input type=checkbox ${S.tg?'checked':''} onchange="S.tg=this.checked;save()"> هر متن تازه خودکار به کانال برود</label><br><small>این دو مقدار باید در Script Properties باشند:</small><div class=en2>TELEGRAM_TOKEN</div><div class=en2>TELEGRAM_CHAT</div></div><div class=card><b>لهجهٔ گوینده</b><br><select onchange="setAcc(this.value)">${accOpts()}</select><button onclick="tA()">تست لهجه</button><p id=us3 class=mut></p></div><div class=card>سرعت پیش‌فرض: <input type=range min=.6 max=1.2 step=.1 value=${S.rate} onchange="S.rate=+this.value;save()"></div>
-<div class=card><b>اتصال به بک‌اند</b><br><div>آدرس بک‌اند را اینجا بگذار:</div><div class=en2><small>https://script.google.com/…/exec</small></div><input id=ui style=direction:ltr value="${esc(S.url)}"><button class=pri onclick="saveUrl()">ذخیره و تست اتصال</button><p id=us></p><label><input type=checkbox ${S.g?'checked':''} onchange="S.g=this.checked;save()"> صدای Gemini به‌جای صدای مرورگر</label><br><button onclick="tG()">تست صدای Gemini</button><button onclick="tB()">تست صدای مرورگر</button><p id=us2></p></div><div class=card><small>پین (اختیاری)؛ فقط اگر در Script Properties این نام را گذاشته‌ای:</small><div class=en2>APP_PIN</div><input id=pin style=direction:ltr value="${esc(S.pin)}"></div>
+<div class=card><b>اتصال به بک‌اند</b><br><div>آدرس بک‌اند را اینجا بگذار:</div><div class=en2><small>https://script.google.com/…/exec</small></div><input id=ui style=direction:ltr value="${esc(S.url)}"><button class=pri onclick="saveUrl()">ذخیره و تست اتصال</button><p id=us></p><label><input type=checkbox ${S.g?'checked':''} onchange="S.g=this.checked;save()"> صدای Gemini به‌جای صدای مرورگر</label><br><label><input type=checkbox ${S.bat?'checked':''} onchange="S.bat=this.checked;save()"> ساخت صدای کل درس یکجا (آزمایشی؛ ۱ تا ۲ درخواست به‌جای حدود ۱۲)</label><br><button onclick="tG()">تست صدای Gemini</button><button onclick="tB()">تست صدای مرورگر</button><p id=us2></p></div><div class=card><small>پین (اختیاری)؛ فقط اگر در Script Properties این نام را گذاشته‌ای:</small><div class=en2>APP_PIN</div><input id=pin style=direction:ltr value="${esc(S.pin)}"></div>
 <div class=card>صدای مرورگر (پشتیبان): <select onchange="S.voice=this.value;save()"><option value="">پیش‌فرض</option>${speechSynthesis.getVoices().filter(v=>v.lang.startsWith('en')).map(v=>`<option ${S.voice==v.name?'selected':''}>${v.name}</option>`).join('')}</select></div>`}};
 function render(){if(S.nt&&tab=='talk')tab='home';$('#n').innerHTML=tabsNow().map(t=>`<button class="${t[0]==tab?'on':''}" onclick="tab='${t[0]}';render()">${svg(IC[t[0]])}<span>${t[1]}</span></button>`).join('');$('#m').innerHTML=(lv()>0?`<button class=bk onclick="goBack()">${svg('<path d="M9 6l6 6-6 6"/>',20)}<span>بازگشت</span></button>`:'')+V[tab]();sync()}
 let RV={ok:0,no:0,hist:[],show:false,k:''};
@@ -246,7 +256,7 @@ const TGBUSY={};
 async function sendBank(t,auto){const msg=m=>{const o=$('#bs')||$('#ge');if(o)o.innerHTML=m;else if(!auto)setSt(m)};
 while(TGBUSY[t.id])await wait(600);TGBUSY[t.id]=1;
 try{const am=S.acc=='mix'?((ses&&ses.t==t&&ses.am)||newAm()):null,ak=k=>(S.acc!='mix'&&ACCX[S.acc])?S.acc:((am&&am[k])||'us'),pk=k=>ACCX[ak(k)][0];
-const L=[],miss=[];let Q=0,QT=0;
+const L=[],miss=[];let Q=0,QT=0;await batchLesson(t,sp=>sp==='B'?(S.v2||'Puck'):(S.v1||'Kore'),sp=>ak(sp||'0'));
 for(let i=0;i<t.lines.length;i++){msg('<div class=st>در حال ساخت صدا: جملهٔ '+fa(i+1)+' از '+fa(t.lines.length)+'…</div>');const sp=t.lines[i][0]||'';let a='';
 try{a=await gB64(t.lines[i][1],sp==='B'?(S.v2||'Puck'):(S.v1||'Kore'),ak(sp||'0'))}catch(e){miss.push(i+1);if(isQuota(e))Q=1;QT=isQuotaish(e)?1:0}
 L.push({s:sp,e:t.lines[i][1],f:fa_(t,i),a:a})}
@@ -264,6 +274,7 @@ function ms(){if(!('mediaSession' in navigator))return;try{navigator.mediaSessio
 function stopAll(){turnOff();if(ses){ses.tok++;ses.playing=false;if(ses.sk)ses.sk()}syncPP();speechSynthesis.cancel();if(cur){cur._stop=1;cur.pause()}$('#sil').pause();if(ses&&ses.nx)ses.nx()}
 const mark=i=>{document.querySelectorAll('.ln').forEach((e,j)=>e.classList.toggle('cur',i==j));const e=$('#l'+i);if(e)e.scrollIntoView({block:'center',behavior:'smooth'})};
 async function play(){stopAll();const tok=++ses.tok,L=ses.t.lines;let st0=Math.min(ses.from||0,L.length-1);ses.from=0;ses.playing=true;syncPP();await sil();ms();
+if(S.bat&&S.url&&!gBad&&!ses.t.nobatch){setSt('در حال ساخت صدای کل درس با یک درخواست…');await batchLesson(ses.t,voiceOf,accOf);setSt('');if(tok!==ses.tok)return}
 if(S.url&&S.g&&!gBad)(async()=>{for(const[sp,tx]of L){try{await gAud(tx,voiceOf(sp),accOf(sp))}catch(e){}}})();
 do{for(let i=st0;i<L.length;i++){if(tok!==ses.tok)return;const[sp,tx]=L[i];ses.ci=i;mark(i);
 if(ses.step==3&&ses.role&&sp==ses.role){await wait(Math.max(2500,tx.length*90));continue}
@@ -312,6 +323,25 @@ async function toWav(blob){const ac=new (window.AudioContext||window.webkitAudio
 async function pron(){const o=$('#pr');o.textContent='در حال گوش‌دادن…';try{const w=await toWav(new Blob(ch,{type:rec.mimeType})),a=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(w)}),f=(await api({a:'pron',audio:a,text:ses.t.lines.filter(l=>!ses.role||l[0]==ses.role).map(l=>l[1]).join(' ')})).fb;o.innerHTML=`<p>${fx(f.summary)}</p>`+f.words.map(x=>`<div class=fb><b class=en>${esc(x.w)}</b><div>${fx(x.tip)}</div></div>`).join('');f.words.forEach(x=>S.pw.push({w:x.w,d:day()}));S.pw=S.pw.slice(-40);markDay(0);push()}catch(e){o.innerHTML=`<span class=err>${esc(e.message)}</span>`}}
 function closeS(){stopAll();$('#ses').hidden=true;sync()}
 
+// ---- ساخت صدای کل درس با ۱ تا ۲ درخواست (آزمایشی، با اعتبارسنجی و بازگشت به روش جمله‌به‌جمله) ----
+function wavSplit(b64,exp){try{const u=atob(b64),n=u.length,a=new Uint8Array(n);for(let i=0;i<n;i++)a[i]=u.charCodeAt(i);const dv=new DataView(a.buffer);
+if(String.fromCharCode(a[0],a[1],a[2],a[3])!='RIFF')return null;const ch=dv.getUint16(22,true),sr=dv.getUint32(24,true),bits=dv.getUint16(34,true);if(ch!=1||bits!=16)return null;
+let p=12,off=-1,len=0;while(p+8<=n){const id=String.fromCharCode(a[p],a[p+1],a[p+2],a[p+3]),sz=dv.getUint32(p+4,true);if(id=='data'){off=p+8;len=Math.min(sz,n-off);break}p+=8+sz+(sz&1)}if(off<0)return null;
+const fr=Math.round(sr*.01),nf=Math.floor((len>>1)/fr),rms=new Float32Array(nf);for(let f=0;f<nf;f++){let e=0;for(let i=0;i<fr;i++){const v=dv.getInt16(off+(f*fr+i)*2,true);e+=v*v}rms[f]=Math.sqrt(e/fr)}
+const srt=Array.from(rms).sort((x,y)=>x-y),thr=Math.max(60,srt[Math.floor(nf*.95)]*.06);let f0=0;while(f0<nf&&rms[f0]<thr)f0++;let f1=nf-1;while(f1>f0&&rms[f1]<thr)f1--;if(f1<=f0)return null;
+const cut=(x,y)=>{x=Math.max(0,x-8);y=Math.min(nf-1,y+8);const pcm=a.subarray(off+x*fr*2,off+(y+1)*fr*2),h=new DataView(new ArrayBuffer(44)),w=(o,s)=>{for(let i=0;i<4;i++)h.setUint8(o+i,s.charCodeAt(i))};w(0,'RIFF');h.setUint32(4,36+pcm.length,true);w(8,'WAVE');w(12,'fmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,1,true);h.setUint32(24,sr,true);h.setUint32(28,sr*2,true);h.setUint16(32,2,true);h.setUint16(34,16,true);w(36,'data');h.setUint32(40,pcm.length,true);
+const out=new Uint8Array(44+pcm.length);out.set(new Uint8Array(h.buffer),0);out.set(pcm,44);let s='';for(let i=0;i<out.length;i+=8192)s+=String.fromCharCode.apply(null,out.subarray(i,i+8192));return btoa(s)};
+const N=exp.length;if(N==1)return[cut(f0,f1)];const runs=[];let s0=-1;for(let f=f0;f<=f1;f++){if(rms[f]<thr){if(s0<0)s0=f}else if(s0>=0){runs.push({a:s0,b:f-1,l:f-s0});s0=-1}}
+const g=runs.sort((x,y)=>y.l-x.l);if(g.length<N-1)return null;const need=g[N-2].l;if(need<35)return null;if(g[N-1]&&g[N-1].l>need*.7)return null;
+const cuts=g.slice(0,N-1).sort((x,y)=>x.a-y.a),segs=[];let st=f0;cuts.forEach(c=>{segs.push([st,c.a-1]);st=c.b+1});segs.push([st,f1]);
+for(let i=0;i<N;i++){const d=(segs[i][1]-segs[i][0]+1)*.01,e=exp[i]*.065;if(d<e*.35||d>e*3)return null}
+return segs.map(s=>cut(s[0],s[1]))}catch(e){return null}}
+async function batchLesson(t,vf,af){if(!S.bat||!S.url||t.nobatch)return;const gs={};t.lines.forEach((l,i)=>{const vo=vf(l[0]),ac=af(l[0]),k=vo+'|'+ac;(gs[k]=gs[k]||{vo:vo,ac:ac,idx:[]}).idx.push(i)});
+for(const g of Object.values(gs)){const miss=[];for(const i of g.idx){if(!(await idbG('w2|'+g.vo+'|'+(g.ac||'')+'|'+t.lines[i][1])))miss.push(i)}if(miss.length<3)continue;
+const lines=miss.map(i=>t.lines[i][1]),an=g.ac&&ACCX[g.ac]&&g.ac!='off'?' in a clear '+ACCX[g.ac][0]+' accent':'',say='Say each of the following lines as a separate sentence'+an+', with a long pause of two seconds between lines:\n'+lines.map(x=>'"'+x.replace(/"/g,"'")+'"').join('\n');
+if(say.length>1900){t.nobatch=1;continue}
+try{const r=await api({a:'tts',text:say,voice:g.vo,accent:'',long:1},120000),parts=wavSplit(r.audio,lines.map(x=>x.length));if(!parts){t.nobatch=1;continue}
+for(let j=0;j<miss.length;j++)await idbS('w2|'+g.vo+'|'+(g.ac||'')+'|'+lines[j],parts[j])}catch(e){t.nobatch=1}}}
 // ---- سهمیهٔ روزانه: ادامه از همان درس در روز بعد ----
 const isQuota=e=>/سقف امروز/.test(String((e&&e.message)||e)),isQuotaish=e=>/سقف امروز|سهمیهٔ Gemini/.test(String((e&&e.message)||e));
 function flagQuota(){S.qd=day();if(ses&&!ses.fin&&ses.t)S.resume={id:ses.t.id};save();if(S.qn!=day()){S.qn=day();save();toast('⚠ سهمیهٔ امروز تمام شد. پیشرفتت ذخیره است؛ فردا از همین درس ادامه می‌دهیم.',10000)}}
@@ -354,13 +384,13 @@ V.more=()=>`<h1>بیشتر</h1><div class=card>روزهای تمرین: <b>${fa(
 <h2>تنظیمات</h2><div class=card><div>آدرس بک‌اند را اینجا بگذار:</div><input id=ui style=direction:ltr value="${esc(S.url)}"><div class=mut><small>آدرس یدک (اختیاری؛ اگر اصلی قطع بود امتحان می‌شود):</small></div><input id=ui2 style=direction:ltr value="${esc(S.url2)}"><div class=mut><small>پین (اختیاری؛ باید با APP_PIN در Script Properties یکی باشد):</small></div><input id=pin type=password style=direction:ltr value="${esc(S.pin)}"><button class=pri onclick="saveUrl()">ذخیره و تست</button><p id=us></p><label><input type=checkbox ${S.tg?'checked':''} onchange="S.tg=this.checked;save()"> هر درس خودکار به تلگرام برود (بعد از تصحیح جمله‌ها)</label><br><button onclick="tG()">تست صدا</button><p id=us2></p></div>
 ${langCard()}<div class=card><b>رنگ اپ</b><div class=chips><button class="${S.theme!='can'?'on':''}" onclick="S.theme='pis';save();theme();render()"><span class=dot style="background:#a6d36a"></span>پسته‌ای</button><button class="${S.theme=='can'?'on':''}" onclick="S.theme='can';save();theme();render()"><span class=dot style="background:#ffe25a"></span>قناری</button></div></div>`;
 function startPlay(st){if(navigator.vibrate)navigator.vibrate(15);ses.step=st;play()}
-function syncPP(){const b=$('#ctl');if(!b||!ses)return;b.innerHTML=ses.playing?'<button id=pp class="pri on" onclick="stopAll()">توقف</button><button onclick="jumpLine(-1)">⏮ جملهٔ قبل</button><button onclick="jumpLine(0)">🔁 تکرار</button><button onclick="jumpLine(1)">⏭ جملهٔ بعد</button>':'<button id=pp class=pri onclick="startPlay(2)">گوش و تکرار</button><button onclick="startPlay(3)">فقط گوش دادن</button>'}
+function syncPP(){const b=$('#ctl');if(!b||!ses)return;b.className=ses.playing?'':'idle';b.innerHTML=ses.playing?'<button id=pp class="b-st" onclick="stopAll()"><span>⏹</span>توقف</button><button class="b-pv" onclick="jumpLine(-1)"><span>⏮</span>قبلی</button><button class="b-rp" onclick="jumpLine(0)"><span>🔁</span>تکرار</button><button class="b-nx" onclick="jumpLine(1)"><span>⏭</span>بعدی</button>':'<button id=pp class=pri onclick="startPlay(2)">گوش و تکرار</button><button onclick="startPlay(3)">فقط گوش دادن</button>'}
 function sesUI(){const s=ses;$('#ses').hidden=false;$('#ses').innerHTML=`<div><button class=bk onclick="goBack()">${svg('<path d="M9 6l6 6-6 6"/>',20)}<span>بازگشت</span></button>
 <span class=enl><b>${esc(s.t.title)}</b></span><div dir=auto>${tfo(s.t)}</div>
-<div class=card><div id=ctl></div><label><input type=checkbox ${s.rate<1?'checked':''} onchange="ses.rate=this.checked?.8:1"> آهسته</label><label><input type=checkbox ${s.ramp?'checked':''} onchange="ses.ramp=this.checked"> زنجیرهٔ سرعت (۰٫۷ ← ۰٫۸۵ ← ۱)</label><label>صدا <select onchange="ses.alt=this.value=='2'"><option value="1">۱</option><option value="2" ${s.alt?'selected':''}>۲ (صدای دوم)</option></select></label></div>
+<div class=stk><div id=ctl></div><div id=turn class=turn hidden><span id=rdot class=rdot hidden></span>${svg(IC.talk,20)}<b id=tt>حالا تو بگو</b><button onclick="ses.sk&&ses.sk()">رد شو</button><div id=lvlw class=lvl hidden><i id=lvl></i></div><div class=bar><i id=tbar></i></div></div></div>
+<div class=card><label><input type=checkbox ${s.rate<1?'checked':''} onchange="ses.rate=this.checked?.8:1"> آهسته</label><label><input type=checkbox ${s.ramp?'checked':''} onchange="ses.ramp=this.checked"> زنجیرهٔ سرعت (۰٫۷ ← ۰٫۸۵ ← ۱)</label><label>صدا <select onchange="ses.alt=this.value=='2'"><option value="1">۱</option><option value="2" ${s.alt?'selected':''}>۲ (صدای دوم)</option></select></label></div>
 <p class="limx mut">${esc(limHtml())}</p>
 <p id=st class=note ${stm?'':'hidden'}>${esc(stm)}</p>
-<div id=turn class=turn hidden><span id=rdot class=rdot hidden></span>${svg(IC.talk,20)}<b id=tt>حالا تو بگو</b><button onclick="ses.sk&&ses.sk()">رد شو</button><div id=lvlw class=lvl hidden><i id=lvl></i></div><div class=bar><i id=tbar></i></div></div>
 <small class=mut>روی جمله بزن تا ترجمه بیاید.</small>
 ${s.t.lines.map((l,i)=>`<div onclick="trT(${i})"><p class=ln id=l${i}>${l[0]?`<b>${l[0]}:</b> `:''}${l[1]} <button class=lp onclick="event.stopPropagation();one(${i})">${svg('<path d="M7 4l13 8-13 8z" fill="currentColor"/>',12)}</button><button class=lp id=m${i} ${s.rc&&s.rc[i]?'':'hidden'} onclick="event.stopPropagation();mine(${i})">${svg(IC.talk,12)} صدای من</button></p><div class=tr id=f${i} hidden>${esc(fa_(s.t,i)||'ترجمه برای این متن ذخیره نشده.')}</div></div>`).join('')}
 <div id=fbr></div><div id=fin></div><button class=gbtn onclick="fbAll()">خطایابی تلفظ من</button><button class=ybtn onclick="sendBank(ses.t)">ارسال درس به تلگرام</button><p id=bs class=mut></p><button id=endb class="big pri" onclick="finish()">${s.fin?'بازگشت به صفحهٔ امروز':'پایان درس'}</button></div>`;syncPP();finUI()}
