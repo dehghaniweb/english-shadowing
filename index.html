@@ -246,14 +246,16 @@ const TGBUSY={};
 async function sendBank(t,auto){const msg=m=>{const o=$('#bs')||$('#ge');if(o)o.innerHTML=m;else if(!auto)setSt(m)};
 while(TGBUSY[t.id])await wait(600);TGBUSY[t.id]=1;
 try{const am=S.acc=='mix'?((ses&&ses.t==t&&ses.am)||newAm()):null,ak=k=>(S.acc!='mix'&&ACCX[S.acc])?S.acc:((am&&am[k])||'us'),pk=k=>ACCX[ak(k)][0];
-const L=[],miss=[];
+const L=[],miss=[];let Q=0,QT=0;
 for(let i=0;i<t.lines.length;i++){msg('<div class=st>در حال ساخت صدا: جملهٔ '+fa(i+1)+' از '+fa(t.lines.length)+'…</div>');const sp=t.lines[i][0]||'';let a='';
-try{a=await gB64(t.lines[i][1],sp==='B'?(S.v2||'Puck'):(S.v1||'Kore'),ak(sp||'0'))}catch(e){miss.push(i+1)}
+try{a=await gB64(t.lines[i][1],sp==='B'?(S.v2||'Puck'):(S.v1||'Kore'),ak(sp||'0'))}catch(e){miss.push(i+1);if(isQuota(e))Q=1;QT=isQuotaish(e)?1:0}
 L.push({s:sp,e:t.lines[i][1],f:fa_(t,i),a:a})}
-if(miss.length){delete TGBUSY[t.id];msg('<span class=err>صدای جملهٔ '+miss.map(x=>fa(x)).join('، ')+' ساخته نشد. چند دقیقه بعد دوباره بزن؛ فایل ارسال نشد.</span>');return false}
+for(let r=0;r<5&&miss.length&&!Q;r++){msg('<div class=st>صدای '+fa(miss.length)+' جمله هنوز ساخته نشده؛ تلاش خودکار '+fa(r+1)+' از ۵؛ حدود '+fa(r+1)+' دقیقه صبر می‌کنم. این صفحه را باز نگه دار…</div>');await wait(60000*(r+1));for(const n of miss.slice()){const i=n-1,sp=t.lines[i][0]||'';try{L[i].a=await gB64(t.lines[i][1],sp==='B'?(S.v2||'Puck'):(S.v1||'Kore'),ak(sp||'0'));miss.splice(miss.indexOf(n),1)}catch(e){QT=isQuotaish(e)?1:0;if(isQuota(e)){Q=1;break}}}}
+if(miss.length){delete TGBUSY[t.id];if(Q||QT){flagQuota();if(!(S.pend||[]).includes(t.id))S.pend=(S.pend||[]).concat([t.id]);save();msg('<span class=err>⚠ سهمیهٔ امروز Gemini تمام شد. درس و پیشرفتت ذخیره است و ارسال تلگرام همین درس فردا خودکار انجام می‌شود (یا بعداً دکمه را بزن).</span>');toast('⚠ سهمیهٔ امروز تمام شد؛ فردا از همین‌جا ادامه می‌دهیم.',12000);return false}
+msg('<span class=err>⚠ بعد از ۵ بار تلاش (حدود ۱۵ دقیقه)، صدای جملهٔ '+miss.map(x=>fa(x)).join('، ')+' ساخته نشد (احتمالاً سرویس Gemini شلوغ است). فایل ارسال نشد. بعداً دکمهٔ «ارسال درس به تلگرام» را بزن؛ صداهای ساخته‌شده دوباره ساخته نمی‌شوند.</span>');toast('⚠ ارسال به تلگرام کامل نشد؛ بعداً «ارسال درس به تلگرام» را بزن.',12000);return false}
 msg('<div class=st>در حال فرستادن فایل به کانال تلگرام…</div>');
 const r=(await api({a:'bankSend',title:t.title,tf:t.tf||'',level:t.level,track:t.track,lines:L,vocab:t.vocab,acc:{A:pk('A'),B:pk('B'),'0':pk(0)}},120000)).info;
-S.tgs[t.id]=1;save();delete TGBUSY[t.id];
+S.tgs[t.id]=1;S.pend=(S.pend||[]).filter(x=>x!=t.id);save();delete TGBUSY[t.id];
 msg('<div class=okm>✅ به کانال رفت:<code class=enl>'+esc(r.name)+'</code></div>');return true}catch(e){delete TGBUSY[t.id];msg('<span class=err>'+fx(e.message)+'</span>'+(e.net?'<div>قبل از امتحان دوباره، کانال تلگرام را نگاه کن؛ شاید فایل رسیده باشد.</div>':''));return false}}
 // ---- shadowing session ----
 let ses;const NAMES=['گوش دادن','گوش و تکرار','هم‌زمان','ضبط و بازخورد'];
@@ -308,9 +310,20 @@ async function recT(){if(rec&&rec.state=='recording'){rec.stop();return}try{cons
 async function toWav(blob){const ac=new (window.AudioContext||window.webkitAudioContext)(),buf=await ac.decodeAudioData(await blob.arrayBuffer()),n=Math.ceil(buf.duration*16000),oc=new OfflineAudioContext(1,n,16000),sr=oc.createBufferSource();sr.buffer=buf;sr.connect(oc.destination);sr.start();const d=(await oc.startRendering()).getChannelData(0),b=new DataView(new ArrayBuffer(44+n*2)),w=(o,t)=>[...t].forEach((c,i)=>b.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');b.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,16000,true);b.setUint32(28,32000,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,'data');b.setUint32(40,n*2,true);for(let i=0;i<n;i++)b.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);return new Blob([b.buffer],{type:'audio/wav'})}
 async function pron(){const o=$('#pr');o.textContent='در حال گوش‌دادن…';try{const w=await toWav(new Blob(ch,{type:rec.mimeType})),a=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(w)}),f=(await api({a:'pron',audio:a,text:ses.t.lines.filter(l=>!ses.role||l[0]==ses.role).map(l=>l[1]).join(' ')})).fb;o.innerHTML=`<p>${fx(f.summary)}</p>`+f.words.map(x=>`<div class=fb><b class=en>${esc(x.w)}</b><div>${fx(x.tip)}</div></div>`).join('');f.words.forEach(x=>S.pw.push({w:x.w,d:day()}));S.pw=S.pw.slice(-40);markDay(0);push()}catch(e){o.innerHTML=`<span class=err>${esc(e.message)}</span>`}}
 function closeS(){stopAll();$('#ses').hidden=true;sync()}
+
+// ---- سهمیهٔ روزانه: ادامه از همان درس در روز بعد ----
+const isQuota=e=>/سقف امروز/.test(String((e&&e.message)||e)),isQuotaish=e=>/سقف امروز|سهمیهٔ Gemini/.test(String((e&&e.message)||e));
+function flagQuota(){S.qd=day();if(ses&&!ses.fin&&ses.t)S.resume={id:ses.t.id};save();if(S.qn!=day()){S.qn=day();save();toast('⚠ سهمیهٔ امروز تمام شد. پیشرفتت ذخیره است؛ فردا از همین درس ادامه می‌دهیم.',10000)}}
+const _api0=api;
+function swapUrl(){const u=S.url;S.url=S.url2;S.url2=u;save()}
+api=async function(b,t){try{return await _api0(b,t)}catch(e){
+if(isQuotaish(e)&&S.url2&&S.fo!=day()){S.fo=day();swapUrl();toast('سهمیهٔ حساب اول تمام شد؛ به حساب دوم رفتم.',6000);try{return await _api0(b,t)}catch(e2){if(isQuota(e2))flagQuota();throw e2}}
+if(isQuota(e))flagQuota();throw e}};
+if(S.fo&&S.fo!=day()&&S.url2){S.fo=0;swapUrl()}
+async function retryPend(){for(const id of (S.pend||[]).slice()){const t=allT().find(x=>x.id==id);if(!t){S.pend=S.pend.filter(x=>x!=id);save();continue}if(S.qd==day())break;const ok=await sendBank(t,true);if(ok)toast('✅ درس مانده از دیروز به تلگرام رفت',5000);else break}}
 // ---- ثبت خودکار درس بعد از تصحیح جمله‌ها + ارسال خودکار به تلگرام ----
 function toast(m,ms){let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';document.body.appendChild(e)}e.innerHTML=m;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{e.hidden=true},ms||4000)}
-function completeLesson(){const s=ses;if(!s||s.fin)return false;s.fin=1;markDay(Math.max(1,Math.round((Date.now()-s.t0)/6e4)));S.done[s.t.id]=(S.done[s.t.id]||0)+1;td().sh++;if(S.mode=='int')mixCount('sh',s.t.track);S.rec.push(s.t.title);S.rec=S.rec.slice(-20);const d=day();s.t.vocab.forEach(([e,f])=>{if(!S.vocab[e])S.vocab[e]={fa:f,box:0,due:d}});save();push();return true}
+function completeLesson(){const s=ses;if(!s||s.fin)return false;s.fin=1;if(S.resume&&S.resume.id==s.t.id)S.resume=null;markDay(Math.max(1,Math.round((Date.now()-s.t0)/6e4)));S.done[s.t.id]=(S.done[s.t.id]||0)+1;td().sh++;if(S.mode=='int')mixCount('sh',s.t.track);S.rec.push(s.t.title);S.rec=S.rec.slice(-20);const d=day();s.t.vocab.forEach(([e,f])=>{if(!S.vocab[e])S.vocab[e]={fa:f,box:0,due:d}});save();push();return true}
 function finish(){stopAll();completeLesson();$('#ses').hidden=true;tab='home';render()}
 function finUI(note){const e=$('#fin');if(!e||!ses||!ses.fin)return;const n=due().length,isInt=S.mode=='int';
 e.innerHTML='<div class=okm>✅ درس ثبت شد.'+(note?' '+esc(note):'')+'</div>'+(isInt?'<div class=mut>مرحلهٔ بعد:</div><div class=nv><button class=btn-rev onclick="afGo(\'rev\')">مرور لغت‌ها'+(n?' ('+fa(n)+')':'')+'</button></div>':'');
@@ -320,14 +333,14 @@ const tick=()=>{if(ses!==s||$('#ses').hidden||s.cancel)return;if(sec<=0){$('#ses
 toast('⏭ '+(need?'درس بعدی':'مرور لغت')+' تا '+sec+' ثانیه دیگر <button onclick="ses.cancel=1;toast(\'لغو شد\',1500)">لغو</button>',1300);sec--;setTimeout(tick,1000)};setTimeout(tick,5200)}
 function afGo(w){stopAll();$('#ses').hidden=true;if(w=='rev')return revOpen();tab='home';render();lsStart()}
 async function autoFinish(){const s=ses;if(!s||s.fin||s.af)return;s.af=1;completeLesson();finUI();
-let m='✅ درس ثبت شد';
-if(S.url&&S.tg){if(S.tgs[s.t.id])m+=' · قبلاً به تلگرام رفته بود';else{toast(m+' · در حال ارسال به تلگرام…',90000);const ok=await sendBank(s.t);m+=ok?' و به تلگرام رفت':'؛ ارسال به تلگرام انجام نشد (پایین صفحه را ببین)'}}
-toast(m,5000);autoNext(s)}
+let m='✅ درس ثبت شد',bad=false;
+if(S.url&&S.tg){if(S.tgs[s.t.id])m+=' · قبلاً به تلگرام رفته بود';else{toast(m+' · در حال ارسال به تلگرام…',90000);const ok=await sendBank(s.t);bad=!ok;m+=ok?' و به تلگرام رفت':'؛ ارسال به تلگرام کامل نشد (پایین صفحه را ببین)'}}
+toast(m,bad?12000:5000);if(!bad)autoNext(s)}
 // ---- ساده‌سازی: امروز / گفتگو / بیشتر ----
 function dayNo(){if(!S.t0){S.t0=day();save()}return Math.max(1,Math.floor((new Date(day())-new Date(S.t0))/864e5)+1)}
 async function genNext(track){const e=$('#ce'),L=track=='tech'?TOP_T:track=='daily'?TOP_D:TOP_I,rec=S.rec.slice(-8).join(' ').toLowerCase();let pool=L.filter(x=>!rec.includes(x[0].toLowerCase()));if(!pool.length)pool=L;const tp=pool[Math.floor(Math.random()*pool.length)][0];
 toast('در حال ساخت درس بعدی…',60000);try{const o=(await api({a:'gen',track:track,level:S.lv,topic:tp})).text,t={id:'g'+Date.now(),track:track,title:o.t,tf:o.tf||'متن ساخته‌شده',level:S.lv,lines:o.lines.map((l,i)=>[o.dlg?(i%2?'B':'A'):0,l]),fa:o.fa||[],vocab:o.vocab.map(v=>[v[0],v[1]])};S.gen.unshift(t);S.gen=S.gen.slice(0,40);S.track=track;save();toast('',1);start(t.id)}catch(x){toast('',1);if(e)e.innerHTML=fx(x.message)+'<div><button class=pri onclick="start(next().id)">شروع با یک درس آماده</button></div>'}}
-function todayLesson(){if(navigator.vibrate)navigator.vibrate(15);if(S.mode=='int'&&(td().sh||0)>=1&&(td().sh||0)<GOAL.lesson){S.track=mixPick('sh');save();if(S.url)return genNext(S.track);return start(next().id)}const c=S.url&&S.coach&&S.cd==day()?S.coach:null;if(c&&c.lid&&allT().find(t=>t.id==c.lid))return start(c.lid);if(c)return coachShadow();start(next().id)}
+function todayLesson(){if(navigator.vibrate)navigator.vibrate(15);if(S.resume){const rt=allT().find(t=>t.id==S.resume.id);S.resume=null;save();if(rt)return start(rt.id)}if(S.mode=='int'&&(td().sh||0)>=1&&(td().sh||0)<GOAL.lesson){S.track=mixPick('sh');save();if(S.url)return genNext(S.track);return start(next().id)}const c=S.url&&S.coach&&S.cd==day()?S.coach:null;if(c&&c.lid&&allT().find(t=>t.id==c.lid))return start(c.lid);if(c)return coachShadow();start(next().id)}
 function todayTalk(){if(navigator.vibrate)navigator.vibrate(15);if(!S.url){tab='more';return render()}const c=S.coach&&S.cd==day()?S.coach:null;tab='talk';tStart(nextTalkMode(),'')}
 V.home=()=>{const c=S.url&&S.cd==day()&&S.coach,dn=dayNo();
 return `<h1>امروز</h1><div class="card hero"><b>روز ${fa(dn)}</b>&nbsp;از&nbsp;90<div><small>زنجیرهٔ تمرین: ${fa(streak())} روز</small></div><div class=pbar><i style="width:${Math.min(100,Math.round(dn/90*100))}%"></i></div></div>`
@@ -363,7 +376,7 @@ hd=(i,l,cnt,id)=>`<div class=sh><span class=sn>${ds[i]?'✓':i+1}</span><b>${l}<
 return `<h1>امروز</h1><div class="card hero"><b>روز ${dn}</b>&nbsp;از&nbsp;90<div><small>زنجیرهٔ تمرین: ${streak()} روز</small></div><div class=pbar><i style="width:${Math.min(100,Math.round(dn/90*100))}%"></i></div></div>`
 +(S.url?'':'<p class=note>برای شروع، آدرس بک‌اند را در «بیشتر» وارد کن.</p>')
 +`<div class=card><b>هدف امروز</b>`
-+`<div class="step ${st(0)}">${hd(0,'درس امروز',n1+' / '+GOAL.lesson)}${bar(n1,GOAL.lesson)}<button class="big pri" onclick="todayLesson()"><span>${n1>=GOAL.lesson?'✓ ':''}شروع درس امروز</span><span class=enl>${esc(c?c.shadow.topic:next().title)}</span></button><p id=ce class=mut></p></div>`
++`<div class="step ${st(0)}">${hd(0,'درس امروز',n1+' / '+GOAL.lesson)}${bar(n1,GOAL.lesson)}<button class="big pri" onclick="todayLesson()"><span>${n1>=GOAL.lesson?'✓ ':''}شروع درس امروز</span><span class=enl>${S.resume&&allT().find(t=>t.id==S.resume.id)?'ادامه: '+esc(allT().find(t=>t.id==S.resume.id).title):esc(c?c.shadow.topic:next().title)}</span></button><p id=ce class=mut></p></div>`
 +(GOAL.talk?`<div class=grow><span>تمرین صحبت</span><span class=cnt dir=ltr>${n2} / ${GOAL.talk}</span></div>${bar(n2,GOAL.talk)}`:'')
 +(isInt?`<div class=nxt>مرحله‌های بعد از درس</div>`
 +`<div class="step ${st(1)}">${hd(1,'مرور لغت',(t.rv||0)+' / '+GOAL.rv)}${bar(t.rv||0,GOAL.rv)}<button class="big btn-rev" onclick="revOpen()"><span>مرور لغت‌ها${nr?' ('+fa(nr)+')':''}</span>${nr?'':'<small>کارت جدیدی برای مرور نیست</small>'}</button></div>`
@@ -526,5 +539,6 @@ return top+`<div id=rvc class="rvcard${RV.show?' flip':''}" onclick="revFlip()">
 +`<button id=rvs class="big rv-show" onclick="revFlip()">${RV.show?'پنهان کردن معنی':'نمایش معنی'}</button>`
 +`<div class=rvg><button class=rv-ok onclick="grade(1)"><span>✓</span>می‌دانستم</button><button class=rv-no onclick="grade(0)"><span>✗</span>نمی‌دانستم</button></div>`+back
 +`<p class=mut><small>«می‌دانستم»: لغت دیرتر برمی‌گردد. «نمی‌دانستم»: فردا دوباره می‌آید. اگر اشتباه زدی، «لغت قبلی» آخرین پاسخ را برمی‌گرداند.</small></p>`};
+setTimeout(()=>{if(S.url&&(S.pend||[]).length&&S.qd!=day())retryPend()},5000);
 theme();speechSynthesis.onvoiceschanged=()=>{if(tab=='more')render()};render();pull().then(()=>{if(S.url&&(S.cd!=day()||(S.coach&&S.coach.local)))coachGet()});
 </script></body></html>
