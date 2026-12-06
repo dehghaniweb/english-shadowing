@@ -135,8 +135,8 @@ if(riff)vs=[[fixWav(a),'audio/wav'],[a,'audio/wav']].concat(a.length>=2000?[[wra
 else if(ty)vs=[[a,ty]];
 else vs=a.length>=2000?[[wrapPcm(a),'audio/wav'],[a,'audio/wav']]:[[a,'audio/wav']];
 const us=vs.map(x=>URL.createObjectURL(new Blob([x[0]],{type:x[1]})));VAR.set(us[0],us.slice(1));return us[0]}
-function bspk(tx,rate,lang){return new Promise(res=>{bsil=false;if(LANG_ID!='en')lang=LANGS[LANG_ID].bcp;const t0=Date.now(),u=new SpeechSynthesisUtterance(tx);u.lang=lang||'en-US';u.rate=rate;const vs=speechSynthesis.getVoices(),v=vs.find(v=>v.name==S.voice)||vs.find(v=>lang&&v.lang.replace('_','-')==lang);if(v)u.voice=v;const f=setTimeout(res,tx.length*130/rate+4000);u.onend=u.onerror=()=>{clearTimeout(f);if(tx.length>15&&Date.now()-t0<400)bsil=true;if(tx.length>15&&Date.now()-t0<400&&!stm.includes('⚠'))setSt((stm?stm+' ':'')+'⚠ صدای مرورگر خروجی نداد. حجم رسانهٔ گوشی را چک کن. اگر درست بود، موتور TTS گوشی انگلیسی ندارد؛ پس باید اتصال Gemini درست شود (بیشتر ← تست صدا).');res()};speechSynthesis.speak(u)})}
-async function spk(tx,rate,sp){const ac=accOf(sp);if(S.url&&S.g&&!gBad){try{const r=await playA(await gAud(tx,voiceOf(sp),ac),rate);if(lastPlayErr){const m=lastPlayErr;lastPlayErr='';throw new Error(m)}gFail=0;return r}catch(e){if(++gFail>=3)gBad=true;setSt('صدای Gemini برای یک جمله پخش نشد: '+e.message)}}
+function bspk(tx,rate,lang){return new Promise(res=>{bsil=false;if(LANG_ID!='en')lang=LANGS[LANG_ID].bcp;const t0=Date.now(),u=new SpeechSynthesisUtterance(tx);u.lang=lang||'en-US';u.rate=rate;const vs=speechSynthesis.getVoices(),v=vs.find(v=>v.name==S.voice)||vs.find(v=>lang&&v.lang.replace('_','-')==lang);if(v)u.voice=v;const f=setTimeout(res,tx.length*130/rate+4000);u.onend=u.onerror=()=>{clearTimeout(f);if(tx.length>15&&Date.now()-t0<400)bsil=true;if(tx.length>15&&Date.now()-t0<400&&!stm.includes('⚠'))setSt('⚠ گوشی صدای انگلیسی ندارد و Gemini هم در دسترس نیست. چند دقیقه بعد دوباره امتحان کن (بیشتر ← تست صدا).');res()};speechSynthesis.speak(u)})}
+async function spk(tx,rate,sp,again){const ac=accOf(sp),noQ=LIM.left!=null&&LIM.d==day()&&LIM.left<=0;if(S.url&&S.g&&!gBad&&!noQ){try{const r=await playA(await gAud(tx,voiceOf(sp),ac),rate);if(lastPlayErr){const m=lastPlayErr;lastPlayErr='';throw new Error(m)}gFail=0;return r}catch(e){if(isQuotaish(e)&&!again){setSt('Gemini شلوغ است یا سهمیه‌اش پر شده؛ ۱۰ ثانیه صبر می‌کنم و دوباره امتحان می‌کنم…');await wait(10000);return spk(tx,rate,sp,1)}if(++gFail>=3)gBad=true;setSt('صدای Gemini پخش نشد؛ فعلاً صدای گوشی استفاده می‌شود.')}}
 const r2=await bspk(tx,rate,ACCX[ac][1]);if(bsil&&ses)ses.dead=true;return r2}
 // ---- coach + sync ----
 const snap=()=>({ts:Date.now(),days:S.days,lines:S.lines,mins:S.mins,vocab:S.vocab,done:S.done,mist:S.mist,pw:S.pw,rec:S.rec,track:S.track,lv:S.lv,n:dayNo(),hist:S.hist.slice(-14),due:Object.values(S.vocab).filter(v=>v.due<=day()).length,cm:S.cm.slice(-30),mockDue:mockDue(),gen:S.gen.slice(0,15),lang:LANG_ID,mode:S.mode,noTalk:!!S.nt,mix:S.mix,lvAuto:true,hn:S.hn||0,lvAt:S.lvAt||0,forceTrack:S.mode=='int'?mixPick('sh'):''});
@@ -263,19 +263,20 @@ function sil(){const a=$('#sil');if(!a.src){const n=8000,b=new Uint8Array(44+n),
 function ms(){if(!('mediaSession' in navigator))return;try{navigator.mediaSession.metadata=new MediaMetadata({title:ses.t.title,artist:'Shadowing'});['pause','stop'].forEach(a=>navigator.mediaSession.setActionHandler(a,stopAll));navigator.mediaSession.setActionHandler('play',play)}catch(e){}}
 function stopAll(){turnOff();if(ses){ses.tok++;ses.playing=false;if(ses.sk)ses.sk()}syncPP();speechSynthesis.cancel();if(cur){cur._stop=1;cur.pause()}$('#sil').pause();if(ses&&ses.nx)ses.nx()}
 const mark=i=>{document.querySelectorAll('.ln').forEach((e,j)=>e.classList.toggle('cur',i==j));const e=$('#l'+i);if(e)e.scrollIntoView({block:'center',behavior:'smooth'})};
-async function play(){stopAll();const tok=++ses.tok,L=ses.t.lines;ses.playing=true;syncPP();await sil();ms();
+async function play(){stopAll();const tok=++ses.tok,L=ses.t.lines;let st0=Math.min(ses.from||0,L.length-1);ses.from=0;ses.playing=true;syncPP();await sil();ms();
 if(S.url&&S.g&&!gBad)(async()=>{for(const[sp,tx]of L){try{await gAud(tx,voiceOf(sp),accOf(sp))}catch(e){}}})();
-do{for(let i=0;i<L.length;i++){if(tok!==ses.tok)return;const[sp,tx]=L[i];mark(i);
+do{for(let i=st0;i<L.length;i++){if(tok!==ses.tok)return;const[sp,tx]=L[i];ses.ci=i;mark(i);
 if(ses.step==3&&ses.role&&sp==ses.role){await wait(Math.max(2500,tx.length*90));continue}
 const RP=ses.ramp&&ses.step==2,reps=RP?3:(ses.step==2?ses.rep:1);
 for(let r=0;r<reps;r++){if(tok!==ses.tok)return;
 if(ses.step==2&&ses.slow&&!RP){await spk(tx,ses.rate*.7,sp);if(tok!==ses.tok)return;await wait(500)}
-const t0=Date.now();await spk(tx,RP?ses.rate*[.7,.85,1][r]:ses.rate,sp);const el=Date.now()-t0;if(tok!==ses.tok)return;if(ses.dead){ses.dead=false;stopAll();setSt((stm?stm+' ':'')+'صدای گوشی هم خروجی ندارد؛ درس متوقف شد. چند دقیقه بعد دوباره امتحان کن.');return}if(ses.step==2||ses.step==3)S.lines++;
-if(ses.step==2)await turn(Math.max(2200,el*1.4+900),tok,i);else await wait(ses.step==3?400:600)}
+const t0=Date.now();await spk(tx,RP?ses.rate*[.7,.85,1][r]:ses.rate,sp);const el=Date.now()-t0;if(tok!==ses.tok)return;if(ses.dead){ses.dead=false;stopAll();setSt('پخش متوقف شد: Gemini الان جواب نمی‌دهد و گوشی صدای انگلیسی ندارد. چند دقیقه بعد «گوش و تکرار» را بزن؛ پیشرفتت ذخیره است.');return}if(ses.step==2||ses.step==3)S.lines++;
+if(ses.step==2){await turn(Math.max(2200,el*1.4+900),tok,i);if(tok!==ses.tok)return;await wait(700);try{await sil()}catch(e){}}else await wait(ses.step==3?400:600)}
 if(ses.step==2&&!ses.auto&&i<L.length-1){await new Promise(r=>ses.nx=r);ses.nx=null}}
-}while(ses.loop&&tok===ses.tok);if(tok===ses.tok){mark(-1);turnOff();$('#sil').pause();ses.playing=false;syncPP();if(ses.step==2&&Object.keys(ses.rb).length&&S.url)fbAll()}}
+st0=0}while(ses.loop&&tok===ses.tok);if(tok===ses.tok){mark(-1);turnOff();$('#sil').pause();ses.playing=false;syncPP();if(ses.step==2&&Object.keys(ses.rb).length&&S.url)fbAll()}}
+function jumpLine(d){if(!ses||!ses.t)return;const n=ses.t.lines.length,i=Math.max(0,Math.min(n-1,(ses.ci||0)+d));ses.from=i;play()}
 async function one(i){stopAll();const tok=++ses.tok,[sp,tx]=ses.t.lines[i];mark(i);await spk(tx,ses.rate,sp)}
-async function micOpen(cb){try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});const ch=[];let rec=null,ac,iv;try{rec=new MediaRecorder(st);rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};rec.start()}catch(e){}
+async function micOpen(cb){try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:false}});const ch=[];let rec=null,ac,iv;try{rec=new MediaRecorder(st);rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};rec.start()}catch(e){}
 try{ac=new (window.AudioContext||window.webkitAudioContext)();const an=ac.createAnalyser();an.fftSize=256;ac.createMediaStreamSource(st).connect(an);const buf=new Uint8Array(an.fftSize);iv=setInterval(()=>{an.getByteTimeDomainData(buf);let m=0;for(let k=0;k<buf.length;k++)m=Math.max(m,Math.abs(buf[k]-128));const l=$('#lvl');if(l)l.style.width=Math.min(100,m*1.6)+'%';if(cb)cb(m)},90)}catch(e){}
 return{stop:()=>new Promise(res=>{clearInterval(iv);try{ac&&ac.close()}catch(e){}if(rec&&rec.state!='inactive'){rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());res(ch.length?new Blob(ch,{type:rec.mimeType}):null)};rec.stop()}else{st.getTracks().forEach(t=>t.stop());res(null)}})}}catch(e){return null}}
 async function turn(ms,tok,i){const b=$('#turn'),id=++ses.tid;if(b)b.hidden=false;const tt=$('#tt');if(tt)tt.textContent='در حال آماده‌شدن میکروفون…';
@@ -353,10 +354,11 @@ V.more=()=>`<h1>بیشتر</h1><div class=card>روزهای تمرین: <b>${fa(
 <h2>تنظیمات</h2><div class=card><div>آدرس بک‌اند را اینجا بگذار:</div><input id=ui style=direction:ltr value="${esc(S.url)}"><div class=mut><small>آدرس یدک (اختیاری؛ اگر اصلی قطع بود امتحان می‌شود):</small></div><input id=ui2 style=direction:ltr value="${esc(S.url2)}"><div class=mut><small>پین (اختیاری؛ باید با APP_PIN در Script Properties یکی باشد):</small></div><input id=pin type=password style=direction:ltr value="${esc(S.pin)}"><button class=pri onclick="saveUrl()">ذخیره و تست</button><p id=us></p><label><input type=checkbox ${S.tg?'checked':''} onchange="S.tg=this.checked;save()"> هر درس خودکار به تلگرام برود (بعد از تصحیح جمله‌ها)</label><br><button onclick="tG()">تست صدا</button><p id=us2></p></div>
 ${langCard()}<div class=card><b>رنگ اپ</b><div class=chips><button class="${S.theme!='can'?'on':''}" onclick="S.theme='pis';save();theme();render()"><span class=dot style="background:#a6d36a"></span>پسته‌ای</button><button class="${S.theme=='can'?'on':''}" onclick="S.theme='can';save();theme();render()"><span class=dot style="background:#ffe25a"></span>قناری</button></div></div>`;
 function startPlay(st){if(navigator.vibrate)navigator.vibrate(15);ses.step=st;play()}
-function syncPP(){const b=$('#ctl');if(!b||!ses)return;b.innerHTML=ses.playing?'<button id=pp class="pri on" onclick="stopAll()">توقف</button>':'<button id=pp class=pri onclick="startPlay(2)">گوش و تکرار</button><button onclick="startPlay(3)">فقط گوش دادن</button>'}
+function syncPP(){const b=$('#ctl');if(!b||!ses)return;b.innerHTML=ses.playing?'<button id=pp class="pri on" onclick="stopAll()">توقف</button><button onclick="jumpLine(-1)">⏮ جملهٔ قبل</button><button onclick="jumpLine(0)">🔁 تکرار</button><button onclick="jumpLine(1)">⏭ جملهٔ بعد</button>':'<button id=pp class=pri onclick="startPlay(2)">گوش و تکرار</button><button onclick="startPlay(3)">فقط گوش دادن</button>'}
 function sesUI(){const s=ses;$('#ses').hidden=false;$('#ses').innerHTML=`<div><button class=bk onclick="goBack()">${svg('<path d="M9 6l6 6-6 6"/>',20)}<span>بازگشت</span></button>
 <span class=enl><b>${esc(s.t.title)}</b></span><div dir=auto>${tfo(s.t)}</div>
 <div class=card><div id=ctl></div><label><input type=checkbox ${s.rate<1?'checked':''} onchange="ses.rate=this.checked?.8:1"> آهسته</label><label><input type=checkbox ${s.ramp?'checked':''} onchange="ses.ramp=this.checked"> زنجیرهٔ سرعت (۰٫۷ ← ۰٫۸۵ ← ۱)</label><label>صدا <select onchange="ses.alt=this.value=='2'"><option value="1">۱</option><option value="2" ${s.alt?'selected':''}>۲ (صدای دوم)</option></select></label></div>
+<p class="limx mut">${esc(limHtml())}</p>
 <p id=st class=note ${stm?'':'hidden'}>${esc(stm)}</p>
 <div id=turn class=turn hidden><span id=rdot class=rdot hidden></span>${svg(IC.talk,20)}<b id=tt>حالا تو بگو</b><button onclick="ses.sk&&ses.sk()">رد شو</button><div id=lvlw class=lvl hidden><i id=lvl></i></div><div class=bar><i id=tbar></i></div></div>
 <small class=mut>روی جمله بزن تا ترجمه بیاید.</small>
@@ -517,7 +519,7 @@ return intCard()+`<div class="card"><b>زبان تمرین</b><div class="fld"><
 const LIM={d:'',left:null,max:400};
 function limSet(j){LIM.d=day();LIM.left=j.left;LIM.max=j.max||400;limUpd()}
 function limHtml(){if(LIM.left==null||LIM.d!=day())return '';if(LIM.left<=0)return '⛔ سقف درخواست امروز پر شد؛ فردا دوباره امتحان کن.';return (LIM.left<=60?'⚠️ ':'')+'درخواست‌های باقی‌ماندهٔ امروز: '+fa(LIM.left)+' از '+fa(LIM.max)}
-function limUpd(){const e=$('#lim');if(e)e.textContent=limHtml()}
+function limUpd(){document.querySelectorAll('#lim,.limx').forEach(e=>{e.textContent=limHtml()})}
 function delGen(id){const t=S.gen.find(x=>x.id==id);if(!t||!confirm('این درس حذف شود؟\n'+t.title))return;S.gen=S.gen.filter(x=>x.id!=id);save();push();render()}
 function delAllGen(){if(!S.gen.length||!confirm('همهٔ '+S.gen.length+' درس ساخته‌شده حذف شود؟ درس‌های آمادهٔ برنامه می‌مانند.'))return;S.gen=[];save();push();render()}
 
