@@ -1,6 +1,6 @@
-// Service worker: برنامه (index.html) بدون اینترنت هم باز شود. فقط درخواست‌های GET هم‌مبدأ کش می‌شوند؛
-// درخواست‌های POST به Apps Script دست‌نخورده می‌روند.
-const C = 'shadowing-shell-v1';
+// Service worker: برنامه فوراً از حافظهٔ گوشی باز می‌شود (stale-while-revalidate) و در پس‌زمینه نسخهٔ تازه گرفته می‌شود.
+// فقط درخواست‌های GET هم‌مبدأ کش می‌شوند؛ درخواست‌های POST به Apps Script دست‌نخورده می‌روند.
+const C = 'shadowing-shell-v2';
 self.addEventListener('install', function (e) {
   self.skipWaiting();
   e.waitUntil(caches.open(C).then(function (c) { return c.addAll(['./', 'index.html']); }).catch(function () {}));
@@ -10,13 +10,23 @@ self.addEventListener('activate', function (e) {
     return Promise.all(ks.filter(function (k) { return k !== C; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
+function tag(r) { return r ? (r.headers.get('etag') || r.headers.get('last-modified') || '') : ''; }
+function notify() { self.clients.matchAll().then(function (cs) { cs.forEach(function (c) { c.postMessage('upd'); }); }); }
 self.addEventListener('fetch', function (e) {
   const r = e.request;
   if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
-  e.respondWith(fetch(r).then(function (res) {
-    if (res.ok) { const cp = res.clone(); caches.open(C).then(function (c) { c.put(r, cp); }); }
-    return res;
-  }).catch(function () {
-    return caches.match(r).then(function (m) { return m || caches.match('index.html') || caches.match('./'); });
+  e.respondWith(caches.open(C).then(function (c) {
+    return c.match(r, { ignoreSearch: true }).then(function (hit) {
+      const net = fetch(r).then(function (res) {
+        if (res && res.ok) {
+          const was = tag(hit), now = tag(res);
+          c.put(r, res.clone());
+          if (hit && was && now && was !== now) notify();
+        }
+        return res;
+      }).catch(function () { return null; });
+      if (hit) { e.waitUntil(net); return hit; }
+      return net.then(function (res) { return res || c.match('index.html') || c.match('./') || Response.error(); });
+    });
   }));
 });
