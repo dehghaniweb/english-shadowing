@@ -17,7 +17,7 @@ self.addEventListener('fetch', function (e) {
   if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
   e.respondWith(caches.open(C).then(function (c) {
     return c.match(r, { ignoreSearch: true }).then(function (hit) {
-      const net = fetch(r).then(function (res) {
+      const net = fetch(r, { cache: 'no-cache' }).then(function (res) {
         if (res && res.ok) {
           const was = tag(hit), now = tag(res);
           c.put(r, res.clone());
