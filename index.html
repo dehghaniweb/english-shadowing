@@ -119,6 +119,7 @@ details.card>summary{font-weight:800;font-size:16px;cursor:pointer;list-style:no
 .wks{font-size:20px;line-height:1.9;font-weight:700;margin:6px 0;text-align:left}.wkr{display:flex;gap:8px;margin:8px 0}.wkr button{flex:1}.wkr .rec{background:#d94a0f!important;color:#fff;border-color:#a8360a!important}.wkp button:disabled{opacity:.4}
 .rvc{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px;margin:10px 0}.rvh{font-weight:800;margin-bottom:8px}.rvr{display:flex;gap:8px;flex-wrap:wrap}.rvr button{flex:1;min-width:130px;padding:10px 8px;line-height:1.5;margin:0;text-align:center}.rvr small{display:block;font-weight:600;color:#fff!important;opacity:.95}
 .trb{font-size:13px;padding:3px 11px;background:#dbeafe;color:#1e3a8a;border-color:#9fc0f5}#ctl.idle .b-rs{background:transparent;box-shadow:none;border:0;color:#6b7a52;font-size:15px;padding:6px}
+.finb{background:#334155;color:#fff;border-color:#1e293b;font-weight:700}#endb{margin-top:26px}.lvlw{height:12px;background:#e5e7eb;border-radius:8px;overflow:hidden;margin:8px 0 2px}.lvlw i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22c55e,#f59e0b,#ef4444);transition:width .09s linear}.wkrec{background:#fff1f0;border:1px solid #f5b5ad;border-radius:12px;padding:8px 12px;margin:6px 0;color:#9b2c1f}.rdot2{display:inline-block;width:10px;height:10px;border-radius:50%;background:#e11d1d;margin-inline-end:6px;animation:wkbl 1s infinite}@keyframes wkbl{50%{opacity:.25}}
 </style></head><body>
 <main id="m"></main><nav id="n"></nav><div id="ses" hidden></div><audio id="sil"></audio>
 <script>
@@ -314,7 +315,7 @@ st0=0}while(ses.loop&&tok===ses.tok);if(tok===ses.tok){mark(-1);turnOff();$('#si
 function jumpLine(d){if(!ses||!ses.t)return;const n=ses.t.lines.length,i=Math.max(0,Math.min(n-1,(ses.ci||0)+d));ses.from=i;play()}
 async function one(i){stopAll();const tok=++ses.tok,[sp,tx]=ses.t.lines[i];mark(i);await spk(tx,ses.rate,sp)}
 async function micOpen(cb,aec){try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:!!aec,noiseSuppression:true,autoGainControl:false}});const ch=[];let rec=null,ac,iv,pk=0,vo=0;try{rec=new MediaRecorder(st);rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};rec.start()}catch(e){}
-try{ac=new (window.AudioContext||window.webkitAudioContext)();const an=ac.createAnalyser();an.fftSize=256;ac.createMediaStreamSource(st).connect(an);const buf=new Uint8Array(an.fftSize);iv=setInterval(()=>{an.getByteTimeDomainData(buf);let m=0;for(let k=0;k<buf.length;k++)m=Math.max(m,Math.abs(buf[k]-128));if(m>pk)pk=m;if(m>10)vo+=90;const l=$('#lvl');if(l)l.style.width=Math.min(100,m*1.6)+'%';if(cb)cb(m)},90)}catch(e){}
+try{ac=new (window.AudioContext||window.webkitAudioContext)();const an=ac.createAnalyser();an.fftSize=256;ac.createMediaStreamSource(st).connect(an);const buf=new Uint8Array(an.fftSize);iv=setInterval(()=>{an.getByteTimeDomainData(buf);let m=0;for(let k=0;k<buf.length;k++)m=Math.max(m,Math.abs(buf[k]-128));if(m>pk)pk=m;if(m>10)vo+=90;const l=$('#lvl');if(l)l.style.width=Math.min(100,m*1.6)+'%';const l2=$('#lvl2');if(l2)l2.style.width=Math.min(100,m*1.6)+'%';if(cb)cb(m)},90)}catch(e){}
 return{stop:()=>new Promise(res=>{clearInterval(iv);try{ac&&ac.close()}catch(e){}if(rec&&rec.state!='inactive'){rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());const bl=ch.length?new Blob(ch,{type:rec.mimeType}):null;if(bl&&iv){bl.peak=pk;bl.voiced=vo}res(bl)};rec.stop()}else{st.getTracks().forEach(t=>t.stop());res(null)}})}}catch(e){return null}}
 async function turn(ms,tok,i,el){const b=$('#turn'),id=++ses.tid;if(b)b.hidden=false;const tt=$('#tt');if(tt)tt.textContent='در حال آماده‌شدن میکروفون…';
 let vS=0,vL=0;const mic=await micOpen(!S.vad?null:m=>{const n=Date.now();if(m>12){if(!vS)vS=n;vL=n}else if(vS&&n-vL>1100&&vL-vS>=Math.max(500,(el||0)*.35)&&ses.sk)ses.sk()});if(tok!==ses.tok){if(mic)mic.stop();return}
@@ -412,7 +413,7 @@ function sesUI(){const s=ses;$('#ses').hidden=false;$('#ses').innerHTML=`<div><b
 <p id=st class=note ${stm?'':'hidden'}>${esc(stm)}</p>
 <small class=mut>💡 روی هر جمله بزن تا از همان جمله شروع شود؛ با «ترجمه» معنی‌اش را ببین.</small>
 ${s.t.lines.map((l,i)=>`<div onclick="playFrom(${i})"><p class=ln id=l${i}>${l[0]?`<b>${l[0]}:</b> `:''}<span class=etx>${esc(l[1])}</span> <button class=lp onclick="event.stopPropagation();one(${i})">${svg('<path d="M7 4l13 8-13 8z" fill="currentColor"/>',12)}</button><button class="lp trb" onclick="event.stopPropagation();trT(${i})">ترجمه</button><button class=lp id=m${i} ${s.rc&&s.rc[i]?'':'hidden'} onclick="event.stopPropagation();mine(${i})">${svg(IC.talk,12)} صدای من</button></p><div class=tr id=f${i} hidden>${esc(fa_(s.t,i)||'ترجمه برای این متن ذخیره نشده.')}</div></div>`).join('')}
-<div id=fbr></div><div id=fin></div><button class=gbtn onclick="fbAll()">خطایابی تلفظ من</button><button class=ybtn onclick="sendBank(ses.t,false,!!S.tgs[ses.t.id]&&confirm('این درس قبلاً به تلگرام رفته است. دوباره بفرستم؟ (مثلاً چون صدای یک جمله ناقص بود)'))">ارسال درس به تلگرام</button><p id=bs class=mut></p><button id=endb class="big pri" onclick="finish()">${s.fin?'بازگشت به صفحهٔ امروز':'پایان درس'}</button></div>`;$('#ses').classList.toggle('hid',!!S.hid);syncPP();finUI()}
+<div id=fbr></div><div id=fin></div><button class=gbtn onclick="fbAll()">خطایابی تلفظ من</button><button class=ybtn onclick="sendBank(ses.t,false,!!S.tgs[ses.t.id]&&confirm('این درس قبلاً به تلگرام رفته است. دوباره بفرستم؟ (مثلاً چون صدای یک جمله ناقص بود)'))">ارسال درس به تلگرام</button><p id=bs class=mut></p><button id=endb class="big finb" onclick="finish()">${s.fin?'بازگشت به صفحهٔ امروز':'پایان درس'}</button></div>`;$('#ses').classList.toggle('hid',!!S.hid);syncPP();finUI()}
 
 (()=>{let el=null,t0=0;const off=()=>{if(!el)return;const e=el;el=null;setTimeout(()=>e.classList.remove('pr'),Math.max(0,150-(Date.now()-t0)))};
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button,.ln,.card[onclick]');if(b&&!b.disabled){el=b;t0=Date.now();b.classList.add('pr');if(navigator.vibrate)try{navigator.vibrate(12)}catch(x){}}},{passive:true});
@@ -512,39 +513,46 @@ const all=Object.values(R),good=all.filter(x=>!x.err&&!x.silent);let sum='';
 if(good.length){o.innerHTML='<div class=st>در حال نوشتن جمع‌بندی…</div>'+rows();if(bsum)sum=bsum;else try{sum=(await api({a:'pronSum',items:good.map(x=>({text:ses.t.lines[x.n-1][1],ok:x.ok,words:x.words}))},60000)).fb.summary}catch(e){}
 if(fresh.length){fresh.forEach(x=>(x.words||[]).forEach(w=>S.pw.push({w:w.w,d:day()})));if(!only)weakUpd(fresh);S.pw=S.pw.slice(-40);S.hist.push({d:day(),ok:fresh.filter(x=>x.ok).length,n:fresh.length});S.hist=S.hist.slice(-60);S.hn=(S.hn||0)+1;lvCheck();markDay(0);save();push()}}
 const failed=all.filter(x=>x.err).length,weak=all.filter(x=>x.err||!x.ok).map(x=>x.n-1);ses.weak=weak;
-o.innerHTML=(sum?'<div class=okm dir=auto>'+fx(sum)+'</div>':'')+rows()+(all.some(x=>x.silent)?'<div class=st>⚪ برای جمله‌هایی که صدایی ضبط نشد، خطایابی نشد.</div>':'')+(failed?'<div class=st>برای '+fa(failed)+' جمله خطایابی انجام نشد. اتصال را چک کن و دوباره بزن.</div>':'')+(weak.length?'<button class="big pri" onclick="weakOpen(0)">🎯 تمرین جمله‌های ضعیف ('+fa(weak.length)+')</button><button class="big" onclick="drill()">▶ پخش خودکار همه (با تکرار)</button>':(good.length?'<div class=okm>همهٔ جمله‌ها خوب بود 🎉</div>':''));if(S0===ses&&!failed&&(!weak.length||(only&&only.length))&&!$('#ses').hidden)autoFinish();else if(S0===ses&&!failed&&weak.length&&!only&&!S0.drilled&&S.mode=='int'){S0.drilled=1;toast('جمله\u200cهای ضعیف آماده است؛ با «تمرین جمله\u200cهای ضعیف» اول خودت تمرین کن.',5000)}}
-// ---- تمرین دستی جمله‌های ضعیف: با فلش بین جمله‌ها حرکت کن، اول خودت تمرین کن، بعد بررسی و ادامه ----
+o.innerHTML=(sum?'<div class=okm dir=auto>'+fx(sum)+'</div>':'')+rows()+(all.some(x=>x.silent)?'<div class=st>⚪ برای جمله‌هایی که صدایی ضبط نشد، خطایابی نشد.</div>':'')+(failed?'<div class=st>برای '+fa(failed)+' جمله خطایابی انجام نشد. اتصال را چک کن و دوباره بزن.</div>':'')+(weak.length?'<button class="big pri" onclick="weakOpen(0)">🎯 تمرین جمله‌های ضعیف ('+fa(weak.length)+')</button>':(good.length?'<div class=okm>همهٔ جمله‌ها خوب بود 🎉</div>':''));if(S0===ses&&!failed&&(!weak.length||(only&&only.length))&&!$('#ses').hidden)autoFinish();else if(S0===ses&&!failed&&weak.length&&!only&&!S0.drilled&&S.mode=='int'){S0.drilled=1;toast('جمله\u200cهای ضعیف آماده است؛ با «تمرین جمله\u200cهای ضعیف» اول خودت تمرین کن.',5000)}}
+// ---- تمرین دستی جمله‌های ضعیف: ضبط → قطع خودکار → بررسی خودکار → جملهٔ بعد ----
 const wordsHtml=r=>r&&!r.err?(r.words||[]).map(x=>'<div class=enl><b>'+esc(x.w)+'</b> <button class=lp data-w="'+esc(x.w)+'" onclick="sayWord(this.dataset.w)">▶ تلفظ درست</button></div><div dir=auto>'+(ISSUE[x.issue]||(x.tip?fx(x.tip):ISSUE.other))+'</div>').join(''):'';
 function weakStopMic(){const m=ses&&ses.wkMic;if(m){ses.wkMic=null;ses.wkRec=0;clearTimeout(ses.wkT);try{m.stop()}catch(e){}}}
 function weakMsg(h){const b=$('#wkres');if(b)b.innerHTML=h}
-function weakOpen(k){const w=(ses&&ses.weak)||[];if(!w.length)return;const o=$('#fbr');if(!o)return;stopAll();weakStopMic();
+function weakOpen(k){const w=(ses&&ses.weak)||[];if(!w.length)return;const o=$('#fbr');if(!o)return;stopAll();weakStopMic();clearTimeout(ses.wkAdv);ses.wkPlay=null;
 if(!ses.wkOn||!o.querySelector('.wkp')){ses.fbHtml=o.innerHTML;ses.wkOn=1}
-ses.wkres=ses.wkres||{};ses.wk0=k==null?(ses.wk0||0):k;if(ses.wk0>=w.length)return weakDone();if(ses.wk0<0)ses.wk0=0;weakDraw()}
-function weakDraw(){const o=$('#fbr'),w=ses.weak||[],k=ses.wk0||0,i=w[k];if(i==null||!o)return;const ln=ses.t.lines[i],r=(ses.fb||{})[i+1],has=ses.rb[i]&&!recSilent(ses.rb[i]),canChk=ses.wkNew&&ses.wkNew[i]&&has,fixed=ses.wkres&&ses.wkres[i];
+ses.wkres=ses.wkres||{};ses.wk0=k==null?(ses.wk0||0):k;if(ses.wk0>=w.length)return weakDone();if(ses.wk0<0)ses.wk0=0;weakDraw(true)}
+function weakDraw(sc){const o=$('#fbr'),w=ses.weak||[],k=ses.wk0||0,i=w[k];if(i==null||!o)return;const ln=ses.t.lines[i],r=(ses.fb||{})[i+1],has=ses.rb[i]&&!recSilent(ses.rb[i]),canChk=ses.wkNew&&ses.wkNew[i]&&has,fixed=ses.wkres&&ses.wkres[i],pl=ses.wkPlay===i;
 o.innerHTML='<div class=wkp><div class=wkn><button class=wkb onclick="weakOpen('+(k-1)+')" '+(k<=0?'disabled':'')+'>⏮ قبلی</button><b>جملهٔ '+fa(k+1)+' از '+fa(w.length)+(fixed?' ✅':'')+'</b><button class=wkb onclick="weakOpen('+(k+1)+')">'+(k>=w.length-1?'پایان ⏭':'بعدی ⏭')+'</button></div>'
 +'<div class=wks dir=ltr>'+(ln[0]?'<b>'+esc(ln[0])+':</b> ':'')+(r&&r.words?hl(ln[1],r.words):esc(ln[1]))+'</div><div class=mut dir=auto>'+esc(fa_(ses.t,i)||'')+'</div>'+wordsHtml(r)
 +'<div class=wkr><button onclick="weakSay('+i+',1)">🔊 گوش بده</button><button onclick="weakSay('+i+',.7)">🐢 آهسته</button></div>'
-+'<div class=wkr><button id=wkrec class="'+(ses.wkRec?'rec':'')+'" onclick="weakRec('+i+')">'+(ses.wkRec?'⏹ پایان ضبط':'🎤 ضبط من')+'</button><button onclick="weakMine('+i+')" '+(has?'':'disabled')+'>▶ صدای من</button></div>'
-+'<button class="big pri" onclick="weakCheck('+i+')" '+(canChk?'':'disabled')+'>✅ بررسی و رفع اشکال</button><div id=wkres></div>'
-+'<div class=wkr><button onclick="weakClose()">↩ نتیجهٔ کلی</button><button onclick="drill()">▶ پخش خودکار همه</button></div></div>'}
-async function weakSay(i,r){stopAll();weakStopMic();const[sp,tx]=ses.t.lines[i];await spk(tx,(ses.rate||1)*r,sp)}
-async function weakMine(i){stopAll();if(ses.rc[i])await playA(ses.rc[i],1)}
-async function weakRec(i){if(ses.wkMic){weakStopMic0(i);return}stopAll();const m=await micOpen();if(!m){weakMsg('<div class=st>میکروفون در دسترس نیست؛ مجوز میکروفون را چک کن.</div>');return}
-ses.wkMic=m;ses.wkRec=1;ses.wkT=setTimeout(()=>{if(ses.wkMic)weakStopMic0(i)},20000);weakDraw();weakMsg('<div class=st>🎤 در حال ضبط؛ جمله را بگو و بعد «پایان ضبط» را بزن.</div>')}
-async function weakStopMic0(i){const m=ses.wkMic;ses.wkMic=null;ses.wkRec=0;clearTimeout(ses.wkT);const bl=await m.stop();if(bl){keepRec(i,bl);if(!recSilent(bl)){ses.wkNew=ses.wkNew||{};ses.wkNew[i]=1}}weakDraw();if(!bl||recSilent(bl))weakMsg('<div class=st>🔇 صدایی ضبط نشد؛ میکروفون و بلندی صدا را چک کن و دوباره امتحان کن.</div>');else weakMsg('<div class=okm>ضبط شد. گوش بده یا «بررسی و رفع اشکال» را بزن.</div>')}
++'<div class=wkr><button id=wkrec class="'+(ses.wkRec?'rec':'')+'" onclick="weakRec('+i+')">'+(ses.wkRec?'⏹ قطع ضبط':'🎤 ضبط من')+'</button><button id=wkmine class="'+(pl?'rec':'')+'" onclick="weakMine('+i+')" '+(has||pl?'':'disabled')+'>'+(pl?'⏹ قطع صدای من':'▶ صدای من')+'</button></div>'
++(ses.wkRec?'<div class=wkrec><span class=rdot2></span> در حال ضبط… جمله را بگو؛ وقتی ساکت شوی خودش تمام و بررسی می‌شود.<div class=lvlw><i id=lvl2></i></div></div>':'')
++'<button class="big pri" onclick="weakCheck('+i+')" '+(canChk?'':'disabled')+'>✅ بررسی و رفع اشکال</button><div id=wkres></div></div>';
+if(sc){const p=o.querySelector('.wkp'),sk=document.querySelector('#ses .stk');if(p){p.style.scrollMarginTop=((sk?sk.offsetHeight:150)+8)+'px';p.scrollIntoView({block:'start',behavior:'smooth'})}}}
+async function weakSay(i,r){clearTimeout(ses.wkAdv);ses.wkPlay=null;stopAll();weakStopMic();const[sp,tx]=ses.t.lines[i];await spk(tx,(ses.rate||1)*r,sp)}
+async function weakMine(i){clearTimeout(ses.wkAdv);if(ses.wkPlay===i){ses.wkPlay=null;stopAll();weakDraw();return}stopAll();weakStopMic();if(!ses.rc[i])return;ses.wkPlay=i;weakDraw();try{await playA(ses.rc[i],1)}catch(e){}if(ses.wkPlay===i){ses.wkPlay=null;weakDraw()}}
+async function weakRec(i){if(ses.wkMic){weakStopMic0(i);return}clearTimeout(ses.wkAdv);ses.wkPlay=null;stopAll();let vS=0,vL=0;
+const m=await micOpen(mm=>{const n=Date.now();if(mm>12){if(!vS)vS=n;vL=n}else if(ses.wkMic&&vS&&n-vL>1400&&vL-vS>=600)weakStopMic0(i)});
+if(!m){weakMsg('<div class=st>میکروفون در دسترس نیست؛ مجوز میکروفون را چک کن.</div>');return}
+ses.wkMic=m;ses.wkRec=1;ses.wkT=setTimeout(()=>{if(ses.wkMic)weakStopMic0(i)},20000);weakDraw()}
+async function weakStopMic0(i){const m=ses.wkMic;if(!m)return;ses.wkMic=null;ses.wkRec=0;clearTimeout(ses.wkT);const bl=await m.stop();let ok=false;
+if(bl){keepRec(i,bl);if(!recSilent(bl)){ses.wkNew=ses.wkNew||{};ses.wkNew[i]=1;ok=true}}
+weakDraw();if(!ok){weakMsg('<div class=st>🔇 صدایی ضبط نشد؛ میکروفون و بلندی صدا را چک کن و دوباره «ضبط من» را بزن.</div>');return}
+weakCheck(i)}
 async function weakCheck(i){const bl=ses.rb[i];if(!bl||recSilent(bl)||!(ses.wkNew&&ses.wkNew[i])){weakMsg('<div class=st>اول با «🎤 ضبط من» جمله را بگو.</div>');return}
 if(!S.url){weakMsg('<div class=st>برای بررسی، آدرس بک‌اند باید تنظیم باشد.</div>');return}
-weakMsg('<div class=st>در حال بررسی…</div>');
+weakMsg('<div class=st>⏳ در حال بررسی…</div>');
 try{const r=(await api({a:'pron1',text:ses.t.lines[i][1],audio:await b64(await toWav(bl))},90000)).fb,R=ses.fb=ses.fb||{};
-if(r.silent){R[i+1]={n:i+1,silent:true};weakDraw();weakMsg('<div class=st>🔇 صدایی از تو شنیده نشد؛ دوباره ضبط کن.</div>');return}
+const same=(ses.weak||[])[ses.wk0||0]===i;
+if(r.silent){R[i+1]={n:i+1,silent:true};if(same){weakDraw();weakMsg('<div class=st>🔇 صدایی از تو شنیده نشد؛ دوباره ضبط کن.</div>')}return}
 R[i+1]={n:i+1,ok:r.ok,words:r.words};weakUpd([R[i+1]]);(r.words||[]).forEach(w=>S.pw.push({w:w.w,d:day()}));S.pw=S.pw.slice(-40);save();
-ses.wkres=ses.wkres||{};if(r.ok)ses.wkres[i]=1;weakDraw();
-const last=(ses.wk0||0)>=(ses.weak||[]).length-1;
-weakMsg(r.ok?'<div class=okm>✅ عالی شد! این جمله درست بود.</div><button class="big pri" onclick="weakOpen('+((ses.wk0||0)+1)+')">'+(last?'پایان تمرین ضعیف‌ها ⏭':'ادامه ⏭ جملهٔ بعدی')+'</button>'
-:'<div class=st>⚠️ هنوز بعضی کلمه‌ها درست نیستند. توضیح بالا را بخوان، «▶ تلفظ درست» را بزن و دوباره ضبط کن.</div>')}
+ses.wkres=ses.wkres||{};if(r.ok)ses.wkres[i]=1;if(!same)return;weakDraw();
+const k0=ses.wk0||0,last=k0>=(ses.weak||[]).length-1;
+if(r.ok){weakMsg('<div class=okm>✅ عالی شد! '+(last?'همهٔ جمله‌ها تمام شد…':'رفتیم سراغ جملهٔ بعد…')+'</div>');clearTimeout(ses.wkAdv);ses.wkAdv=setTimeout(()=>{if(ses.wkOn&&ses.wk0===k0)weakOpen(k0+1)},1600)}
+else weakMsg('<div class=st>⚠️ هنوز بعضی کلمه‌ها درست نیستند. توضیح بالا را بخوان، «▶ تلفظ درست» را بزن و دوباره «ضبط من» را بزن.</div>')}
 catch(e){weakMsg('<div class=st>'+esc(e.message)+'</div>')}}
-function weakDone(){const o=$('#fbr'),w=ses.weak||[],f=w.filter(i=>ses.wkres&&ses.wkres[i]).length;weakStopMic();
-o.innerHTML='<div class=wkp><div class=okm>'+(f==w.length?'🎉 همهٔ جمله‌های ضعیف درست شدند!':'از '+fa(w.length)+' جمله، '+fa(f)+' جمله را درست کردی.')+'</div><div class=wkr><button onclick="weakOpen(0)">🔁 دوباره از اول</button><button onclick="weakClose()">↩ نتیجهٔ کلی</button></div><button class="big pri" onclick="autoFinish()">✔ پایان درس و ادامه</button></div>'}
+function weakDone(){const o=$('#fbr'),w=ses.weak||[],f=w.filter(i=>ses.wkres&&ses.wkres[i]).length;weakStopMic();clearTimeout(ses.wkAdv);
+o.innerHTML='<div class=wkp><div class=okm>'+(f==w.length?'🎉 همهٔ جمله‌های ضعیف درست شدند!':'از '+fa(w.length)+' جمله، '+fa(f)+' جمله را درست کردی.')+'</div><button onclick="weakOpen(0)">🔁 دوباره از اول</button><button class="big finb" onclick="autoFinish()">✔ پایان درس و ادامه</button></div>';o.scrollIntoView({block:'start',behavior:'smooth'})}
 function weakClose(){weakStopMic();stopAll();const o=$('#fbr');if(o&&ses.fbHtml)o.innerHTML=ses.fbHtml;ses.wkOn=0}
 const DRILL=[.85,1];
 async function drill(){const ks=(ses.weak||[]).slice();if(!ks.length)return;stopAll();const tok=++ses.tok;ses.playing=true;syncPP();await sil();ms();
