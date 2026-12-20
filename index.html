@@ -186,6 +186,15 @@ body.bigcur .ln.cur .etx{font-weight:800;font-size:1.22em;line-height:1.45}body.
 .hstart .enl{font-size:clamp(11px,3.7vw,15px)}
 .hstart .hfa{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-size:clamp(11px,3.5vw,14px);font-weight:600;opacity:.92}
 .ln .tbx{min-height:36px}
+
+.seg3{display:inline-flex;gap:6px;direction:ltr}
+.seg3 button{margin:0;min-width:48px;min-height:38px;padding:4px 12px;font-size:16px;font-weight:800;border-radius:12px;background:#fff;color:#1e3a8a;border:1px solid #cfdcf5;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.seg3 button.on{background:#2f6df0;color:#fff;border-color:#1e4fc0}
+.ttlbox{margin-top:22px;border:1.5px solid var(--can);border-radius:16px;overflow:hidden;background:var(--canl)}
+#ses>div>.ttlbox .enl{margin:0;padding:10px 14px;font-size:17px}
+.ttlfa{padding:9px 14px;background:rgba(47,109,240,.12);border-top:1px solid var(--can);font-size:15px}
+:root[data-theme=night] .ttlfa{background:rgba(255,255,255,.08)}
+#ses .gbtn,#ses .ybtn{display:block;width:calc(100% - 80px);margin:10px auto 0 0}
 </style></head><body>
 <main id="m"></main><nav id="n"></nav><div id="ses" hidden></div><audio id="sil"></audio>
 <script>
@@ -519,12 +528,13 @@ function pauseHere(){stopAll();if(ses){ses.from=0;syncPP()}}
 function playFrom(i){if(!ses||!ses.t)return;ses.from=i;startPlay(ses.step==3?3:2)}
 function startPlay(st){if(navigator.vibrate)navigator.vibrate(15);ses.step=st;play()}
 function syncMtb(){document.querySelectorAll('.mtp').forEach(b=>{b.textContent=ses&&ses.playing?'⏹ توقف':'▶ ادامه'})}
+function setRep(n,b){ses.rep=n;S.rep=n;save();b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}
 function idleCur(){if(!ses||ses.playing||!ses.t||document.querySelector('.ln.cur'))return;const e=$('#l'+(ses.ci||0))||$('#l0');if(!e)return;e.classList.add('cur');if(e.parentNode)e.parentNode.classList.add('curw')}
 function syncPP(){syncMtb();idleCur();const b=$('#ctl');if(!b||!ses)return;b.className=ses.playing?'':'idle';b.innerHTML=ses.playing?'<button id=pp class="b-st" onclick="pauseHere()"><span>⏹</span>توقف</button><button class="b-pv" onclick="jumpLine(-1)"><span>⏮</span>قبلی</button><button class="b-rp" onclick="jumpLine(0)"><span>🔁</span>تکرار</button><button class="b-nx" onclick="jumpLine(1)"><span>⏭</span>بعدی</button>':(ses.from>0?'<button id=pp class=pri onclick="startPlay(2)">▶ ادامه از جملهٔ '+fa(ses.from+1)+' · گوش و تکرار</button><button onclick="startPlay(3)">👂 فقط گوش دادن از جملهٔ '+fa(ses.from+1)+'</button><button class=b-rs onclick="ses.from=0;syncPP()">↺ از اول شروع کن</button>':'<button id=pp class=pri onclick="startPlay(2)">▶ گوش و تکرار</button><button onclick="startPlay(3)">👂 فقط گوش دادن</button>')}
 function sesUI(){const s=ses;$('#ses').hidden=false;$('#ses').innerHTML=`<div><button class=bk onclick="goBack()">${svg('<path d="M9 6l6 6-6 6"/>',20)}<span>بازگشت</span></button>
-<span class=enl><b>${esc(s.t.title)}</b></span><div dir=auto>${tfo(s.t)}</div>
+<div class=ttlbox><span class=enl><b>${esc(s.t.title)}</b></span><div class=ttlfa dir=auto>${tfo(s.t)}</div></div>
 <div class=stk><div id=turn class=turn hidden><span id=rdot class=rdot hidden></span>${svg(IC.talk,20)}<b id=tt>حالا تو بگو</b><button onclick="ses.sk&&ses.sk()">رد شو</button><div id=lvlw class=lvl hidden><i id=lvl></i></div><div class=bar><i id=tbar></i></div></div></div>
-<div class=sethd><details class="card opts"><summary>⚙️ تنظیمات</summary><button type=button class=xcl aria-label="بستن" onclick="event.preventDefault();event.stopPropagation();this.closest('details').open=false">✕</button><label class=sw><input type=checkbox ${s.rate<1?'checked':''} onchange="ses.rate=this.checked?.8:1;S.rate=ses.rate;save()"><span>🐢 آهسته‌تر پخش شود.</span></label><label class=sw><input type=checkbox ${S.shtr?'checked':''} onchange="S.shtr=this.checked;save();document.querySelectorAll('#ses .tr').forEach(e=>e.hidden=!S.shtr)"><span>🌐 ترجمهٔ فارسی همهٔ جمله‌ها نشان داده شود.</span></label><label class=sw><span>🔁 تکرار هر جمله</span><select onchange="ses.rep=+this.value;S.rep=ses.rep;save()">${[1,2,3].map(n=>`<option ${s.rep==n?'selected':''}>${n}</option>`).join('')}</select></label><label class=sw><input type=checkbox ${s.step==3?'checked':''} onchange="ses.step=this.checked?3:2"><span>👂 فقط گوش دادن (بدون نوبت صحبت من).</span></label><label class=sw><input type=checkbox ${S.hid?'checked':''} onchange="S.hid=this.checked;save();$('#ses').classList.toggle('hid',!!S.hid)"><span>🙈 مخفی‌کردن متن انگلیسی (با دکمهٔ «ترجمه» دیده می‌شود).</span></label><label class=sw><input type=checkbox ${S.vad?'checked':''} onchange="S.vad=this.checked;save()"><span>⏱ ضبط وقتی حرفم تمام شد خودکار تمام شود.</span></label></details>
+<div class=sethd><details class="card opts"><summary>⚙️ تنظیمات</summary><button type=button class=xcl aria-label="بستن" onclick="event.preventDefault();event.stopPropagation();this.closest('details').open=false">✕</button><label class=sw><input type=checkbox ${s.rate<1?'checked':''} onchange="ses.rate=this.checked?.8:1;S.rate=ses.rate;save()"><span>🐢 آهسته‌تر پخش شود.</span></label><label class=sw><input type=checkbox ${S.shtr?'checked':''} onchange="S.shtr=this.checked;save();document.querySelectorAll('#ses .tr').forEach(e=>e.hidden=!S.shtr)"><span>🌐 ترجمهٔ فارسی همهٔ جمله‌ها نشان داده شود.</span></label><div class=sw><span>🔁 تکرار هر جمله</span><span class=seg3>${[1,2,3].map(n=>`<button type=button class="${s.rep==n?'on':''}" onclick="setRep(${n},this)">${fa(n)}×</button>`).join('')}</span></div><label class=sw><input type=checkbox ${s.step==3?'checked':''} onchange="ses.step=this.checked?3:2"><span>👂 فقط گوش دادن (بدون نوبت صحبت من).</span></label><label class=sw><input type=checkbox ${S.hid?'checked':''} onchange="S.hid=this.checked;save();$('#ses').classList.toggle('hid',!!S.hid)"><span>🙈 مخفی‌کردن متن انگلیسی (با دکمهٔ «ترجمه» دیده می‌شود).</span></label><label class=sw><input type=checkbox ${S.vad?'checked':''} onchange="S.vad=this.checked;save()"><span>⏱ ضبط وقتی حرفم تمام شد خودکار تمام شود.</span></label></details>
 <p class="limx mut">${esc(limHtml())}</p></div>
 <p id=st class=note ${stm?'':'hidden'}>${esc(stm)}</p>
 
