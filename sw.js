@@ -1,46 +1,32 @@
-/* Service Worker — conservative: only same-origin static files. API/audio (cross-origin) are never touched. */
-'use strict';
-var VERSION = 'cb3871bc';
-var CACHE = 'quran-static-' + VERSION;
-var FILES = ["./", "index.html", "style.css?v=cf024417", "app-1.js?v=bdca3097", "app-2.js?v=27fd1ee4", "app-3.js?v=b48c9a06", "app-4.js?v=a56daec3", "app-5.js?v=540f9fdb", "app-6.js?v=89662ad1", "app-7.js?v=300be2a2", "app-8.js?v=5ffb3a9e", "UthmanicHafs-v22.woff2", "Vazirmatn-var.woff2"];
-
+// Service worker: برنامه فوراً از حافظهٔ گوشی باز می‌شود (stale-while-revalidate) و در پس‌زمینه نسخهٔ تازه گرفته می‌شود.
+// فقط درخواست‌های GET هم‌مبدأ کش می‌شوند؛ درخواست‌های POST به Apps Script دست‌نخورده می‌روند.
+const C = 'shadowing-shell-v13';
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) {
-    return Promise.all(FILES.map(function (u) {
-      return fetch(u, { cache: 'reload' }).then(function (r) { if (r.ok) return c.put(u, r); }).catch(function () {});
-    }));
-  }).then(function () { return self.skipWaiting(); }));
+  self.skipWaiting();
+  e.waitUntil(caches.open(C).then(function (c) { return c.addAll(['./', 'index.html']); }).catch(function () {}));
 });
-
 self.addEventListener('activate', function (e) {
-  e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k.indexOf('quran-static-') === 0 && k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+  e.waitUntil(caches.keys().then(function (ks) {
+    return Promise.all(ks.filter(function (k) { return k !== C; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
-
-function timeout(ms) { return new Promise(function (_, rej) { setTimeout(function () { rej(new Error('t')); }, ms); }); }
-
+function tag(r) { return r ? (r.headers.get('etag') || r.headers.get('last-modified') || '') : ''; }
+function notify() { self.clients.matchAll().then(function (cs) { cs.forEach(function (c) { c.postMessage('upd'); }); }); }
 self.addEventListener('fetch', function (e) {
-  var req = e.request;
-  if (req.method !== 'GET') return;
-  var url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
-  if (req.mode === 'navigate') {
-    e.respondWith(
-      Promise.race([fetch(req), timeout(2500)]).then(function (r) {
-        if (r && r.ok) { var cp = r.clone(); caches.open(CACHE).then(function (c) { c.put('index.html', cp); }); }
-        return r;
-      }).catch(function () {
-        return caches.match('index.html').then(function (m) { return m || fetch(req); });
-      })
-    );
-    return;
-  }
-  e.respondWith(caches.match(req, { ignoreSearch: false }).then(function (m) {
-    if (m) return m;
-    return fetch(req).then(function (r) {
-      if (r && r.ok && /\.(js|css|woff2|txt)$/.test(url.pathname)) { var cp = r.clone(); caches.open(CACHE).then(function (c) { c.put(req, cp); }); }
-      return r;
+  const r = e.request;
+  if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
+  e.respondWith(caches.open(C).then(function (c) {
+    return c.match(r, { ignoreSearch: true }).then(function (hit) {
+      const net = fetch(r, { cache: 'no-cache' }).then(function (res) {
+        if (res && res.ok) {
+          const was = tag(hit), now = tag(res);
+          c.put(r, res.clone());
+          if (hit && was && now && was !== now) notify();
+        }
+        return res;
+      }).catch(function () { return null; });
+      if (hit) { e.waitUntil(net); return hit; }
+      return net.then(function (res) { return res || c.match('index.html') || c.match('./') || Response.error(); });
     });
   }));
 });
