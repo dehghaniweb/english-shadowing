@@ -208,6 +208,13 @@ body.bigcur .ln.cur .etx{font-weight:800;font-size:1.22em;line-height:1.45}body.
 #ses>div>.ttlbox .enl{color:var(--od);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(11px,3.8vw,17px);padding:9px 14px}
 .ttlfa{background:rgba(0,0,0,.14);border-top:1px solid rgba(0,0,0,.18);color:var(--od);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(11px,3.6vw,15px);font-weight:700}
 :root[data-theme=night] .ttlfa{background:rgba(0,0,0,.2)}
+
+/* v5 */
+#ses>div{padding-bottom:96px}
+#ses .gbtn,#ses .ybtn,#ses #endb{font-size:15px;padding:9px 12px;min-height:0;border-radius:14px}
+#ses #endb{display:block;width:calc(100% - 80px);margin:10px auto 0 0}
+#ses #endb[hidden]{display:none}
+#fbr .st{margin-top:8px}
 </style></head><body>
 <main id="m"></main><nav id="n"></nav><div id="ses" hidden></div><audio id="sil"></audio>
 <script>
@@ -460,14 +467,14 @@ function completeLesson(s0){const s=s0||ses;if(!s||s.fin)return false;s.fin=1;S.
 function finish(){stopAll();completeLesson();$('#ses').hidden=true;tab='home';render()}
 function finUI(note){const e=$('#fin');if(!e||!ses||!ses.fin)return;const n=due().length,isInt=S.mode=='int';
 e.innerHTML='<div class=okm>✅ درس ثبت شد.'+(note?' '+esc(note):'')+'</div>';
-const b=$('#endb');if(b)b.textContent='بازگشت به صفحهٔ امروز'}
+const b=$('#endb');if(b)b.hidden=true}
 function autoNext(s){if(S.mode!='int')return;const need=(td().sh||0)<GOAL.lesson,rv=!need&&due().length&&(td().rv||0)<GOAL.rv;if(!need&&!rv)return;let sec=6;
 const tick=()=>{if(ses!==s||$('#ses').hidden||s.cancel)return;if(sec<=0){$('#ses').hidden=true;tab='home';render();if(need){Promise.resolve(todayLesson()).then(()=>{if(ses&&ses!==s&&!ses.fin)startPlay(2)})}else revOpen();return}
 toast('⏭ '+(need?'درس بعدی':'مرور لغت')+' تا '+sec+' ثانیه دیگر <button onclick="ses.cancel=1;toast(\'لغو شد\',1500)">لغو</button>',1300);sec--;setTimeout(tick,1000)};setTimeout(tick,5200)}
 function afGo(w){stopAll();$('#ses').hidden=true;if(w=='rev')return revOpen();tab='home';render();lsStart()}
 async function autoFinish(s0){const s=s0||ses;if(!s||s.fin||s.af)return;s.af=1;completeLesson(s);if(ses===s)finUI();
 let m='✅ درس ثبت شد',bad=false;
-if(S.url&&S.tg){if(S.tgs[s.t.id])m+=' · قبلاً به تلگرام رفته بود';else{toast(m+' · در حال ارسال به تلگرام…',90000);const ok=await sendBank(s.t);bad=!ok;m+=ok?' و به تلگرام رفت':'؛ ارسال به تلگرام کامل نشد (پایین صفحه را ببین)'}}
+if(S.url&&S.tg){if(S.tgs[s.t.id])m+=' · قبلاً به تلگرام رفته بود';else{if(ses===s)finUI('⏳ مرحله ۳ از ۳: ارسال به تلگرام…');const ok=await sendBank(s.t);bad=!ok;m+=ok?' و به تلگرام رفت':'؛ ارسال به تلگرام کامل نشد (پایین صفحه را ببین)';if(ses===s)finUI(ok?'مرحله ۳ از ۳ تمام شد: به تلگرام رفت.':'ارسال به تلگرام کامل نشد.')}}
 toast(m,bad?12000:5000);if(!bad)autoNext(s)}
 // ---- ساده‌سازی: امروز / گفتگو / بیشتر ----
 function dayNo(){return Math.max(1,S.days.length)}
@@ -552,7 +559,7 @@ function sesUI(){const s=ses;$('#ses').hidden=false;$('#ses').innerHTML=`<div><b
 <p id=st class=note ${stm?'':'hidden'}>${esc(stm)}</p>
 
 ${s.t.lines.map((l,i)=>`<div onclick="playFrom(${i})"><p class=ln id=l${i}>${l[0]?`<b>${l[0]}:</b> `:''}<span class=etx>${esc(l[1])}</span><span class=tbx><button class="tbb tbi mtc" onclick="event.stopPropagation();jumpLine(-1)" aria-label="جملهٔ قبلی">${svg('<path d="M6 5v14M19 5l-9 7 9 7z" fill="currentColor"/>',14)}</button><button class="tbb tbm mtp" onclick="event.stopPropagation();ses.playing?pauseHere():playFrom(${i})">${s.playing?'⏹ توقف':'▶ ادامه'}</button><button class="tbb tbi mtc" onclick="event.stopPropagation();jumpLine(1)" aria-label="جملهٔ بعدی">${svg('<path d="M18 5v14M5 5l9 7-9 7z" fill="currentColor"/>',14)}</button><button class="tbb tbi" onclick="event.stopPropagation();one(${i})" aria-label="پخش این جمله">${svg('<path d="M7 4l13 8-13 8z" fill="currentColor"/>',13)}</button><button class="tbb tbt" onclick="event.stopPropagation();trT(${i})">ترجمه</button><button class="tbb tbt" id=m${i} ${s.rc&&s.rc[i]?'':'hidden'} onclick="event.stopPropagation();mine(${i})">${svg(IC.talk,13)} من</button></span></p><div class=tr id=f${i} ${S.shtr?'':'hidden'}>${esc(fa_(s.t,i)||'ترجمه برای این متن ذخیره نشده.')}</div></div>`).join('')}
-<div id=fbr></div><div id=fin></div><button class=gbtn onclick="fbAll()">خطایابی تلفظ من</button><button class=ybtn onclick="sendBank(ses.t,false,!!S.tgs[ses.t.id]&&confirm('این درس قبلاً به تلگرام رفته است. دوباره بفرستم؟ (مثلاً چون صدای یک جمله ناقص بود)'))">ارسال درس به تلگرام</button><p id=bs class=mut></p><button id=endb class="big finb" onclick="finish()">${s.fin?'بازگشت به صفحهٔ امروز':'پایان درس'}</button></div>`;$('#ses').classList.toggle('hid',!!S.hid);syncPP();finUI();if(s.fbCur){$('#fbr').innerHTML=s.fbCur}fbWatch()}
+<div id=fbr></div><div id=fin></div><button class=gbtn onclick="fbAll()">خطایابی تلفظ من</button><button class=ybtn onclick="sendBank(ses.t,false,!!S.tgs[ses.t.id]&&confirm('این درس قبلاً به تلگرام رفته است. دوباره بفرستم؟ (مثلاً چون صدای یک جمله ناقص بود)'))">ارسال درس به تلگرام</button><p id=bs class=mut></p><button id=endb class="big finb" onclick="finish()" ${s.fin?'hidden':''}>پایان درس</button></div>`;$('#ses').classList.toggle('hid',!!S.hid);syncPP();finUI();if(s.fbCur){$('#fbr').innerHTML=s.fbCur}fbWatch()}
 // پیام‌های خطایابی همیشه پایین همهٔ جمله‌ها هستند و صفحه خودکار تا آخرشان پایین می‌رود
 let FBO=null;function fbWatch(){const o=$('#fbr');if(!o)return;if(FBO)FBO.disconnect();FBO=new MutationObserver(()=>{if(!ses||ses.wkOn||!o.firstChild)return;clearTimeout(fbWatch.t);fbWatch.t=setTimeout(()=>{const q=$('#ses');if(q&&!q.hidden)o.scrollIntoView({block:'end',behavior:'smooth'})},120)});FBO.observe(o,{childList:true,subtree:true,characterData:true})}
 
@@ -651,14 +658,15 @@ const bad=Object.values(S0.fb||{}).filter(x=>x.err).map(x=>x.n-1);if(bad.length&
 async function fbAll0(only){if(!$('#fbr')||!ses)return;const S0=ses;const o={set innerHTML(h){S0.fbCur=h;const e=$('#fbr');if(e&&ses===S0)e.innerHTML=h},get innerHTML(){return S0.fbCur||''}};let ks=Object.keys(S0.rb).map(Number).sort((a,b)=>a-b);if(only&&only.length)ks=ks.filter(i=>only.includes(i));
 if(!ks.length){o.innerHTML='<div class=st>هنوز صدایی ضبط نشده است. اول «گوش و تکرار» را اجرا کن.</div>';return}
 if(!S.url){o.innerHTML='<div class=st>برای خطایابی، آدرس بک‌اند را در «بیشتر» وارد کن.</div>';return}
-const R=S0.fb=S0.fb||{},fresh=[],rows=()=>Object.values(R).sort((a,b)=>a.n-b.n).map(lineHtml).join('');
+const R=S0.fb=S0.fb||{},fresh=[],rows=()=>Object.values(R).sort((a,b)=>a.n-b.n).map(lineHtml).join(''),stg=(n,x)=>'<div class=st>⏳ مرحله '+fa(n)+' از '+fa(3)+': '+x+'</div>';let netDown=false;const isNet=e=>!!(e&&(e.net||/اتصال به بک‌اند قطع/.test(e.message||'')));
 const silentKs=ks.filter(i=>recSilent(S0.rb[i]));ks=ks.filter(i=>!silentKs.includes(i));silentKs.forEach(i=>{R[i+1]={n:i+1,silent:true}});
 if(!ks.length){S0.weak=silentKs.slice();o.innerHTML='<div class=st>🔇 از تو صدایی ضبط نشد، برای همین خطایابی و تعریفی هم انجام نشد. مجوز میکروفون و بلندی صدا را چک کن و دوباره «گوش و تکرار» را بزن.</div>'+rows()+'<button class="big pri" onclick="drill()">تمرین دوبارهٔ همین جمله‌ها ('+fa(silentKs.length)+')</button>';return}
-let bsum='';if(ks.length>1){o.innerHTML='<div class=st>در حال گوش‌دادن به صدای تو (همهٔ جمله‌ها با یک درخواست)…</div>'+rows();try{const items=[];for(const i of ks)items.push({n:i+1,text:S0.t.lines[i][1],audio:await b64(await toWav(S0.rb[i]))});const fb=(await api({a:'pron2',items:items},150000)).fb;const ns=(fb.items||[]).filter(x=>x.silent).length;bsum=ns*2>=ks.length?'':(fb.summary||'');(fb.items||[]).forEach(x=>{if(ks.includes(x.n-1)){if(x.silent){R[x.n]={n:x.n,silent:true}}else{R[x.n]={n:x.n,ok:x.ok,words:x.words};fresh.push(R[x.n])}}})}catch(e){}}
-for(let k=0;k<ks.length;k++){const i=ks[k];if(fresh.some(x=>x.n==i+1)||(R[i+1]&&R[i+1].silent))continue;o.innerHTML='<div class=st>در حال گوش‌دادن به صدای تو: جملهٔ '+fa(k+1)+' از '+fa(ks.length)+'…</div>'+rows();
-try{const r=(await api({a:'pron1',text:S0.t.lines[i][1],audio:await b64(await toWav(S0.rb[i]))},90000)).fb;if(r.silent){R[i+1]={n:i+1,silent:true}}else{R[i+1]={n:i+1,ok:r.ok,words:r.words};fresh.push(R[i+1])}}catch(e){R[i+1]={n:i+1,err:e.message}}}
+let bsum='';if(ks.length>1){o.innerHTML=rows()+stg(1,'گوش‌دادن به صدای تو (همهٔ جمله‌ها با یک درخواست)…');try{const items=[];for(const i of ks)items.push({n:i+1,text:S0.t.lines[i][1],audio:await b64(await toWav(S0.rb[i]))});const fb=(await api({a:'pron2',items:items},150000)).fb;const ns=(fb.items||[]).filter(x=>x.silent).length;bsum=ns*2>=ks.length?'':(fb.summary||'');(fb.items||[]).forEach(x=>{if(ks.includes(x.n-1)){if(x.silent){R[x.n]={n:x.n,silent:true}}else{R[x.n]={n:x.n,ok:x.ok,words:x.words};fresh.push(R[x.n])}}})}catch(e){if(isNet(e))netDown=true}}
+const todo=ks.filter(i=>!(fresh.some(x=>x.n==i+1)||(R[i+1]&&R[i+1].silent)));let dn=0;
+const one1=async i=>{if(netDown){R[i+1]={n:i+1,err:'اتصال به بک‌اند قطع بود؛ این جمله بررسی نشد.'}}else{try{const r=(await api({a:'pron1',text:S0.t.lines[i][1],audio:await b64(await toWav(S0.rb[i]))},90000)).fb;if(r.silent){R[i+1]={n:i+1,silent:true}}else{R[i+1]={n:i+1,ok:r.ok,words:r.words};fresh.push(R[i+1])}}catch(e){R[i+1]={n:i+1,err:e.message};if(isNet(e))netDown=true}}dn++;o.innerHTML=rows()+stg(1,'گوش‌دادن به صدای تو: '+fa(dn)+' از '+fa(todo.length)+' جمله')};
+if(todo.length){o.innerHTML=rows()+stg(1,'گوش‌دادن به صدای تو: '+fa(0)+' از '+fa(todo.length)+' جمله');let q=0;await Promise.all([0,1].map(async()=>{while(q<todo.length)await one1(todo[q++])}))}
 const all=Object.values(R),good=all.filter(x=>!x.err&&!x.silent);let sum='';
-if(good.length){o.innerHTML='<div class=st>در حال نوشتن جمع‌بندی…</div>'+rows();if(bsum)sum=bsum;else try{sum=(await api({a:'pronSum',items:good.map(x=>({text:S0.t.lines[x.n-1][1],ok:x.ok,words:x.words}))},60000)).fb.summary}catch(e){}
+if(good.length){o.innerHTML=rows()+stg(2,'نوشتن جمع‌بندی…');if(bsum)sum=bsum;else{const nOk=good.filter(x=>x.ok).length,pw=[...new Set(good.flatMap(x=>(x.words||[]).map(w=>w.w)))].slice(0,4);sum='از '+fa(good.length)+' جمله، '+fa(nOk)+' جمله واضح بود.'+(pw.length?' کلمه‌هایی که بیشتر تمرین لازم دارند: '+pw.join('، ')+'.':' آفرین!')}
 if(fresh.length){fresh.forEach(x=>(x.words||[]).forEach(w=>S.pw.push({w:w.w,d:day()})));{const _s=ses;ses=S0;try{if(!only)weakUpd(fresh);markChk(fresh)}finally{ses=_s}}S.pw=S.pw.slice(-40);S.hist.push({d:day(),ok:fresh.filter(x=>x.ok).length,n:fresh.length});S.hist=S.hist.slice(-60);S.hn=(S.hn||0)+1;lvCheck();markDay(0);save();push()}}
 const failed=all.filter(x=>x.err).length,weak=all.filter(x=>x.err||!x.ok).map(x=>x.n-1);S0.weak=weak;
 o.innerHTML=(sum?'<div class=okm dir=auto>'+fx(sum)+'</div>':'')+rows()+(all.some(x=>x.silent)?'<div class=st>⚪ برای جمله‌هایی که صدایی ضبط نشد، خطایابی نشد.</div>':'')+(failed?'<div class=st>برای '+fa(failed)+' جمله خطایابی انجام نشد. اتصال را چک کن و دوباره بزن.</div>':'')+(weak.length?'<button class="big pri" onclick="weakOpen(0)">🎯 تمرین جمله‌های ضعیف ('+fa(weak.length)+')</button>':(good.length?'<div class=okm>همهٔ جمله‌ها خوب بود 🎉</div>':''));if(S0===ses&&!failed&&(!weak.length||(only&&only.length))){autoFinish(S0)}else if(S0===ses&&!failed&&weak.length&&!only&&!S0.drilled&&S.mode=='int'){S0.drilled=1;toast('جمله\u200cهای ضعیف آماده است؛ با «تمرین جمله\u200cهای ضعیف» اول خودت تمرین کن.',5000)}}
