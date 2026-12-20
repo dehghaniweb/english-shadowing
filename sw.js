@@ -1,6 +1,6 @@
 // Service worker: برنامه فوراً از حافظهٔ گوشی باز می‌شود (stale-while-revalidate) و در پس‌زمینه نسخهٔ تازه گرفته می‌شود.
 // فقط درخواست‌های GET هم‌مبدأ کش می‌شوند؛ درخواست‌های POST به Apps Script دست‌نخورده می‌روند.
-const C = 'shadowing-shell-v11';
+const C = 'shadowing-shell-v12';
 self.addEventListener('install', function (e) {
   self.skipWaiting();
   e.waitUntil(caches.open(C).then(function (c) { return c.addAll(['./', 'index.html']); }).catch(function () {}));
