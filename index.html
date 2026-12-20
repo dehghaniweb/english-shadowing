@@ -149,6 +149,16 @@ details.grp{border-top:1px solid var(--line)}details.grp>summary{display:flex;ju
 .chips.num{display:flex;gap:6px;flex:none}.chips.num button{min-width:42px;padding:8px 10px;margin:0;text-align:center}.setc .sw>span{white-space:nowrap}
 details.opts{background:#e3eeff;border:2px solid #6f9cf5}details.opts>summary{color:#1e3a8a}details.opts label.sw{border-bottom-color:rgba(47,109,240,.3)}
 .legend{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.lg{white-space:nowrap;text-align:center;padding:6px 2px;font-size:12.5px}
+:root[data-theme=sky]{--bg:#eaf4ff;--card:#fff;--ink:#14263d;--mut:#5a6f8a;--pis:#8cc4ff;--pd:#0b2447;--can:#ffe08a;--canl:#fff3cf;--line:#cfe2f7}
+:root[data-theme=rose]{--bg:#fff0f4;--card:#fff;--ink:#3a1626;--mut:#8a5a6c;--pis:#ffb3c7;--pd:#4a0f26;--can:#ffe08a;--canl:#fff3cf;--line:#f6d3dd}
+:root[data-theme=night]{--bg:#141a12;--card:#1f2a1a;--ink:#eef4e0;--mut:#a9b98a;--pis:#4f7a25;--pd:#fff;--can:#6b5a00;--canl:#2c2a10;--line:#34452a}
+:root[data-theme=night] .tr,:root[data-theme=night] .lsf{color:#ffcf8a}:root[data-theme=night] .ln.cur{color:#fff}
+.ln:not(.cur) .etx{color:var(--ens,inherit)}.tr{color:var(--trc,#b45309)}
+.ln.cur{background:var(--curbg,var(--can))}
+body.bigcur .ln.cur .etx{font-weight:800;font-size:1.22em;line-height:1.45}body.bigcur .ln.cur+.tr{font-weight:800;font-size:1.12em}
+.lkr{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}.lkr button{margin:0;padding:6px 12px}.lkr button.on{outline:3px solid #2f6df0}.sw8{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle;margin-inline-end:6px;border:1px solid rgba(0,0,0,.25)}
+#fbr:not(:empty){background:#efe7ff;border:2px solid #b79cf5;border-inline-start:8px solid #7c3aed;border-radius:16px;padding:8px 12px;margin:12px 0;color:#2e1065}
+#fbr .st{background:#e3d6ff;border-color:#b79cf5;color:#4c1d95}#fbr .okm{background:#d9f5e5;color:#0f5132}#fbr .err{color:#b3261e}
 .ln .mtb{display:none;width:100%;gap:8px;margin-top:8px}.ln.cur .mtb{display:flex}.mtbb{min-height:40px;padding:4px 12px;font-size:16px;font-weight:800;border-radius:12px;border:1px solid rgba(0,0,0,.2);background:#fff;color:#1f2a14;margin:0}.mtbb.mtp{flex:1;background:#fff7d6;border-color:#c99a00}
 </style></head><body>
 <main id="m"></main><nav id="n"></nav><div id="ses" hidden></div><audio id="sil"></audio>
@@ -163,7 +173,16 @@ const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return day(d)};
 function streak(){let c=0,d=new Date();if(!S.days.includes(day(d)))d.setDate(d.getDate()-1);while(S.days.includes(day(d))){c++;d.setDate(d.getDate()-1)}return c}
 const gap=()=>S.days.length?Math.round((new Date(day())-new Date([...S.days].sort().pop()))/864e5):0;
 function markDay(m){S.mins+=m;if(!S.days.includes(day()))S.days.push(day());save()}
-function theme(){document.documentElement.dataset.theme=S.theme=='can'?'can':'pis'}
+const THEMES=[['pis','پسته‌ای','#a6d36a'],['can','قناری','#ffe25a'],['sky','آسمانی','#8cc4ff'],['rose','صورتی','#ffb3c7'],['night','شب','#2c3a24']];
+const ENC=[['','پیش‌فرض','#27321a'],['#1d4ed8','آبی','#1d4ed8'],['#047857','سبز','#047857'],['#7e22ce','بنفش','#7e22ce'],['#111827','مشکی','#111827']];
+const TRC=[['','نارنجی','#b45309'],['#be123c','قرمز','#be123c'],['#0f766e','سبزآبی','#0f766e'],['#6d28d9','بنفش','#6d28d9'],['#475569','خاکستری','#475569']];
+const CURC=[['','زرد','#ffe55c'],['#bde0fe','آبی','#bde0fe'],['#c7f0c2','سبز','#c7f0c2'],['#ffd6e0','صورتی','#ffd6e0'],['#e2d4ff','بنفش','#e2d4ff']];
+function theme(){const t=THEMES.some(x=>x[0]==S.theme)?S.theme:'pis',r=document.documentElement.style;document.documentElement.dataset.theme=t;
+const set=(k,v)=>v?r.setProperty(k,v):r.removeProperty(k);set('--ens',S.cEn);set('--trc',S.cTr);set('--curbg',S.cCur);document.body&&document.body.classList.toggle('bigcur',S.bigcur!==false)}
+function lookRow(title,key,arr){return `<div class=sub><b>${title}</b><div class=lkr>${arr.map(x=>`<button class="${(S[key]||'')==x[0]?'on':''}" onclick="S.${key}='${x[0]}';save();theme();render()"><span class=sw8 style="background:${x[2]}"></span>${x[1]}</button>`).join('')}</div></div>`}
+function lookCard(){return `<div class="card setc"><b>🎨 ظاهر برنامه</b><div class=lkr>${THEMES.map(x=>`<button class="${(S.theme||'pis')==x[0]?'on':''}" onclick="S.theme='${x[0]}';save();theme();render()"><span class=sw8 style="background:${x[2]}"></span>${x[1]}</button>`).join('')}</div>`
++lookRow('رنگ جملهٔ انگلیسی','cEn',ENC)+lookRow('رنگ ترجمهٔ فارسی','cTr',TRC)+lookRow('رنگ پس‌زمینهٔ جملهٔ در حال پخش','cCur',CURC)
++`<label class=sw><input type=checkbox ${S.bigcur!==false?'checked':''} onchange="S.bigcur=this.checked;save();theme()"><span>جملهٔ در حال پخش بولد و بزرگ‌تر شود.</span></label></div>`}
 // ---- Gemini via Apps Script ----
 const gerr=m=>{m=String(m||'');gerr.last=m.replace(/\s+/g,' ').slice(0,240);return /429|RESOURCE_EXHAUSTED|quota/i.test(m)?'سهمیهٔ Gemini تمام شده یا درخواست\u200cها زیاد است. چند دقیقه صبر کن؛ اگر تکرار شد، سهمیهٔ امروز تمام شده و فردا درست می\u200cشود.':/503|UNAVAILABLE|high demand|overloaded/i.test(m)?'Gemini الان شلوغ است. چند ثانیه بعد دوباره امتحان کن.':(m||'خطا')};
 const BUSYW=[6000,12000];
@@ -331,7 +350,7 @@ let ses;const NAMES=['گوش دادن','گوش و تکرار','هم‌زمان',
 function sil(){const a=$('#sil');if(!a.src){const n=8000,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,s)=>[...s].forEach((c,i)=>b[o+i]=c.charCodeAt(0));w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);b.fill(128,44);for(let i=44;i<b.length;i+=400)b[i]=129;a.src=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));a.loop=true;a.volume=.05}return a.play().catch(()=>{})}
 function ms(){if(!('mediaSession' in navigator))return;try{navigator.mediaSession.metadata=new MediaMetadata({title:ses.t.title,artist:'Shadowing'});['pause','stop'].forEach(a=>navigator.mediaSession.setActionHandler(a,stopAll));navigator.mediaSession.setActionHandler('play',play)}catch(e){}}
 function stopAll(){turnOff();if(ses){ses.tok++;ses.playing=false;if(ses.sk)ses.sk()}syncPP();speechSynthesis.cancel();if(cur){cur._stop=1;cur.pause()}$('#sil').pause();if(ses&&ses.nx)ses.nx()}
-const mark=i=>{document.querySelectorAll('.ln').forEach((e,j)=>e.classList.toggle('cur',i==j));const e=$('#l'+i);if(e)e.scrollIntoView({block:'center',behavior:'smooth'})};
+const mark=i=>{if(i>=0&&ses&&ses.t&&!ses.t.wk&&S.live&&S.live.id==ses.t.id){S.live.from=i;save()}document.querySelectorAll('.ln').forEach((e,j)=>e.classList.toggle('cur',i==j));const e=$('#l'+i);if(e)e.scrollIntoView({block:'center',behavior:'smooth'})};
 async function play(){stopAll();const tok=++ses.tok,L=ses.t.lines;let st0=Math.min(ses.from||0,L.length-1);ses.from=0;ses.playing=true;syncPP();await sil();ms();
 if(S.url&&S.g&&!gBad)(async()=>{for(const[sp,tx]of L){try{await gAud(tx,voiceOf(sp),accOf(sp))}catch(e){}}})();
 do{for(let i=st0;i<L.length;i++){if(tok!==ses.tok)return;const[sp,tx]=L[i];ses.ci=i;mark(i);
@@ -345,9 +364,9 @@ if(ses.step==2&&!ses.auto&&i<L.length-1){await new Promise(r=>ses.nx=r);ses.nx=n
 st0=0}while(ses.loop&&tok===ses.tok);if(tok===ses.tok){mark(-1);turnOff();$('#sil').pause();ses.playing=false;syncPP();if(ses.step==2&&Object.keys(ses.rb).length&&S.url)fbAll()}}
 function jumpLine(d){if(!ses||!ses.t)return;const n=ses.t.lines.length,i=Math.max(0,Math.min(n-1,(ses.ci||0)+d));ses.from=i;play()}
 async function one(i){stopAll();const tok=++ses.tok,[sp,tx]=ses.t.lines[i];mark(i);await spk(tx,ses.rate,sp)}
-async function micOpen(cb,aec){try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:!!aec,noiseSuppression:true,autoGainControl:false}});const ch=[];let rec=null,ac,iv,pk=0,vo=0;try{rec=new MediaRecorder(st);rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};rec.start()}catch(e){}
-try{ac=new (window.AudioContext||window.webkitAudioContext)();const an=ac.createAnalyser();an.fftSize=256;ac.createMediaStreamSource(st).connect(an);const buf=new Uint8Array(an.fftSize);iv=setInterval(()=>{an.getByteTimeDomainData(buf);let m=0;for(let k=0;k<buf.length;k++)m=Math.max(m,Math.abs(buf[k]-128));if(m>pk)pk=m;if(m>10)vo+=90;const l=$('#lvl');if(l)l.style.width=Math.min(100,m*1.6)+'%';const l2=$('#lvl2');if(l2)l2.style.width=Math.min(100,m*1.6)+'%';if(cb)cb(m)},90)}catch(e){}
-return{stop:()=>new Promise(res=>{clearInterval(iv);try{ac&&ac.close()}catch(e){}if(rec&&rec.state!='inactive'){rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());const bl=ch.length?new Blob(ch,{type:rec.mimeType}):null;if(bl&&iv){bl.peak=pk;bl.voiced=vo}res(bl)};rec.stop()}else{st.getTracks().forEach(t=>t.stop());res(null)}})}}catch(e){return null}}
+async function micOpen(cb,aec){try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:!!aec,noiseSuppression:true,autoGainControl:true}});const ch=[];let rec=null,ac,iv,pk=0,vo=0;try{rec=new MediaRecorder(st);rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};rec.start()}catch(e){}
+try{ac=new (window.AudioContext||window.webkitAudioContext)();const an=ac.createAnalyser();an.fftSize=256;ac.createMediaStreamSource(st).connect(an);try{ac.resume&&ac.resume()}catch(e){}const buf=new Uint8Array(an.fftSize);iv=setInterval(()=>{if(ac.state!='running'){try{ac.resume()}catch(e){}return}an.getByteTimeDomainData(buf);let m=0;for(let k=0;k<buf.length;k++)m=Math.max(m,Math.abs(buf[k]-128));if(m>pk)pk=m;if(m>6)vo+=90;const l=$('#lvl');if(l)l.style.width=Math.min(100,m*1.6)+'%';const l2=$('#lvl2');if(l2)l2.style.width=Math.min(100,m*1.6)+'%';if(cb)cb(m)},90)}catch(e){}
+return{stop:()=>new Promise(res=>{clearInterval(iv);try{ac&&ac.close()}catch(e){}if(rec&&rec.state!='inactive'){rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());const bl=ch.length?new Blob(ch,{type:rec.mimeType}):null;if(bl&&iv&&(pk>0||vo>0)){bl.peak=pk;bl.voiced=vo}res(bl)};rec.stop()}else{st.getTracks().forEach(t=>t.stop());res(null)}})}}catch(e){return null}}
 async function turn(ms,tok,i,el){const b=$('#turn'),id=++ses.tid;if(b)b.hidden=false;const tt=$('#tt');if(tt)tt.textContent='در حال آماده‌شدن میکروفون…';
 let vS=0,vL=0;const mic=await micOpen(!S.vad?null:m=>{const n=Date.now();if(m>12){if(!vS)vS=n;vL=n}else if(vS&&n-vL>1100&&vL-vS>=Math.max(500,(el||0)*.35)&&ses.sk)ses.sk()});if(tok!==ses.tok){if(mic)mic.stop();return}
 const tt2=$('#tt');if(tt2)tt2.textContent=mic?'در حال ضبط؛ حالا تو بگو':'حالا تو بگو (ضبط نمی‌شود)';const d=$('#rdot');if(d)d.hidden=!mic;const lw=$('#lvlw');if(lw)lw.hidden=!mic;
@@ -356,18 +375,18 @@ await new Promise(r=>{const t=setTimeout(r,ms);ses.sk=()=>{clearTimeout(t);r()}}
 if(mic){const bl=await mic.stop();if(bl)keepRec(i,bl)}
 if(id===ses.tid)turnOff()}
 // ضبط ساکت (هیچ صدایی از لب‌های تو نبود) نباید به Gemini برود؛ Gemini روی سکوت هم گاهی تعریف می‌کند
-const recSilent=bl=>!bl||(bl.peak!=null&&(bl.peak<10||(bl.voiced||0)<300));
+const recSilent=bl=>!bl||(bl.peak!=null&&(bl.peak<6||(bl.voiced||0)<180));
 function keepRec(i,bl){ses.rc[i]=URL.createObjectURL(bl);ses.rb[i]=bl;const m=$('#m'+i);if(m)m.hidden=recSilent(bl)}
 async function mine(i){stopAll();const tok=++ses.tok;mark(i);if(ses.rc[i])await playA(ses.rc[i],1)}
 function togglePlay(){if(navigator.vibrate)navigator.vibrate(15);if(ses.playing)stopAll();else play()}
 const b64=bl=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(bl)});
 function turnOff(){const b=$('#turn');if(b)b.hidden=true}
-function start(id){if(!TMPT.some(x=>x.id==id)&&!allT().some(x=>x.id==id))return starter();gBad=false;gFail=0;stm=S.url?'':'برای صدای طبیعی Gemini، آدرس Apps Script را در بخش «بیشتر» وارد کن؛ فعلاً صدای مرورگر پخش می‌شود.';ses={ramp:false,alt:false,tr:false,t:TMPT.find(t=>t.id==id)||allT().find(t=>t.id==id),step:2,role:'',slow:false,am:((TMPT.find(t=>t.id==id)||allT().find(t=>t.id==id)||{}).am)||newAm(),rate:S.rate||1,rep:S.rep||1,loop:false,auto:true,tok:0,rc:{},rb:{},tid:0,t0:Date.now()};sesUI();sync();warm({id:ses.t.id,wk:ses.t.wk,am:ses.am,lines:ses.t.lines},2);preGen()}
+function start(id){if(!TMPT.some(x=>x.id==id)&&!allT().some(x=>x.id==id))return starter();gBad=false;gFail=0;stm=S.url?'':'برای صدای طبیعی Gemini، آدرس Apps Script را در بخش «بیشتر» وارد کن؛ فعلاً صدای مرورگر پخش می‌شود.';ses={ramp:false,alt:false,tr:false,t:TMPT.find(t=>t.id==id)||allT().find(t=>t.id==id),step:2,role:'',slow:false,am:((TMPT.find(t=>t.id==id)||allT().find(t=>t.id==id)||{}).am)||newAm(),rate:S.rate||1,rep:S.rep||1,loop:false,auto:true,tok:0,rc:{},rb:{},tid:0,t0:Date.now()};if(!ses.t.wk&&!(S.done&&S.done[ses.t.id])){if(!S.live||S.live.id!=ses.t.id)S.live={id:ses.t.id,from:0};save()}sesUI();sync();warm({id:ses.t.id,wk:ses.t.wk,am:ses.am,lines:ses.t.lines},2);preGen()}
 let rec,ch=[];
 async function recT(){if(rec&&rec.state=='recording'){rec.stop();return}try{const st=await navigator.mediaDevices.getUserMedia({audio:true});rec=new MediaRecorder(st);ch=[];rec.ondataavailable=e=>ch.push(e.data);rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());const a=$('#mine');a.src=URL.createObjectURL(new Blob(ch,{type:rec.mimeType}));a.hidden=false;$('#pb').hidden=false;$('#rs').textContent='ضبط دوباره'};rec.start();$('#rs').textContent='توقف ضبط'}catch(e){alert('اجازهٔ میکروفون داده نشد یا میکروفون در دسترس نیست.')}}
 async function toWav(blob){const ac=new (window.AudioContext||window.webkitAudioContext)(),buf=await ac.decodeAudioData(await blob.arrayBuffer()),n=Math.ceil(buf.duration*16000),oc=new OfflineAudioContext(1,n,16000),sr=oc.createBufferSource();sr.buffer=buf;sr.connect(oc.destination);sr.start();const d=(await oc.startRendering()).getChannelData(0),b=new DataView(new ArrayBuffer(44+n*2)),w=(o,t)=>[...t].forEach((c,i)=>b.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');b.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,16000,true);b.setUint32(28,32000,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,'data');b.setUint32(40,n*2,true);for(let i=0;i<n;i++)b.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);return new Blob([b.buffer],{type:'audio/wav'})}
 async function pron(){const o=$('#pr');o.textContent='در حال گوش‌دادن…';try{const w=await toWav(new Blob(ch,{type:rec.mimeType})),a=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(w)}),f=(await api({a:'pron',audio:a,text:ses.t.lines.filter(l=>!ses.role||l[0]==ses.role).map(l=>l[1]).join(' ')})).fb;o.innerHTML=`<p>${fx(f.summary)}</p>`+f.words.map(x=>`<div class=fb><b class=en>${esc(x.w)}</b><div>${fx(x.tip)}</div></div>`).join('');f.words.forEach(x=>S.pw.push({w:x.w,d:day()}));S.pw=S.pw.slice(-40);markDay(0);push()}catch(e){o.innerHTML=`<span class=err>${esc(e.message)}</span>`}}
-function closeS(){stopAll();$('#ses').hidden=true;sync()}
+function closeS(){stopAll();$('#ses').hidden=true;S.live=null;save();sync()}
 
 // ---- سهمیهٔ روزانه: ادامه از همان درس در روز بعد ----
 const isQuota=e=>/سقف امروز/.test(String((e&&e.message)||e)),isQuotaish=e=>/سقف امروز|سهمیهٔ Gemini/.test(String((e&&e.message)||e));
@@ -387,13 +406,11 @@ function weakUpd(fresh){S.wk=S.wk||[];fresh.forEach(x=>{const ln=ses.t.lines[x.n
 function wkDue(){return (S.wk||[]).filter(e=>e.due<=day())}
 function rpDue(){return Object.entries(S.rp2||{}).filter(([id,x])=>x.due<=day()&&allT().some(t=>t.id==id))}
 function startWeak(){const w=wkDue().slice(0,8);if(!w.length)return;const t={id:'wk'+day(),wk:1,track:'daily',level:'',title:'Weak sentences review',tf:'مرور جمله‌های ضعیف',lines:w.map(e=>[e.sp||0,e.t]),fa:w.map(e=>e.fa||''),vocab:[]};TMPT=[t];start(t.id)}
-function homeReview(){const w=wkDue(),r=rpDue().slice(0,1);if(!w.length&&!r.length)return '';let h='<div class=rvc><div class=rvh>🔁 مرور امروز</div><div class=rvr>';
-if(w.length)h+=`<button class=rv1 onclick="startWeak()"><b>🎯 جمله‌های ضعیف</b><small>${fa(Math.min(w.length,8))} جمله</small></button>`;
-r.forEach(([id,x])=>{const t=allT().find(t=>t.id==id);h+=`<button class=rv2 onclick="start('${id}')"><b>📖 درس قبلی</b><small>مرور ${x.st+1} از 3</small><small dir=ltr class=rvt>${esc(t.title)}</small></button>`});return h+'</div></div>'}
-function completeLesson(){const s=ses;if(!s||s.fin)return false;s.fin=1;if(S.resume&&S.resume.id==s.t.id)S.resume=null;markDay(Math.max(1,Math.round((Date.now()-s.t0)/6e4)));if(!s.t.wk){S.done[s.t.id]=(S.done[s.t.id]||0)+1;td().sh++;if(S.mode=='int')mixCount('sh',s.t.track);S.rec.push(s.t.title);S.rec=S.rec.slice(-20);if(s.t.sk){S.tps=S.tps||{};S.tps[s.t.sk]=Math.max(S.tps[s.t.sk]||0,1)}S.rp2=S.rp2||{};const r=S.rp2[s.t.id];if(!r)S.rp2[s.t.id]={st:0,due:addDays(WI[0])};else if(r.due<=day()){r.st++;if(r.st>=WI.length)delete S.rp2[s.t.id];else r.due=addDays(WI[r.st])}}const d=day();s.t.vocab.forEach(([e,f])=>{if(!S.vocab[e])S.vocab[e]={fa:f,box:0,due:d}});save();push();return true}
+function homeReview(){const w=wkDue();if(!w.length)return '';return `<button class="rv1 hrev" style="width:100%;margin:0" onclick="startWeak()"><span><b>🎯 تمرین جمله‌های ضعیف</b></span><small>${fa(Math.min(w.length,8))} جمله</small></button>`}
+function completeLesson(){const s=ses;if(!s||s.fin)return false;s.fin=1;S.live=null;if(S.resume&&S.resume.id==s.t.id)S.resume=null;markDay(Math.max(1,Math.round((Date.now()-s.t0)/6e4)));if(!s.t.wk){S.done[s.t.id]=(S.done[s.t.id]||0)+1;td().sh++;if(S.mode=='int')mixCount('sh',s.t.track);S.rec.push(s.t.title);S.rec=S.rec.slice(-20);if(s.t.sk){S.tps=S.tps||{};S.tps[s.t.sk]=Math.max(S.tps[s.t.sk]||0,1)}S.rp2=S.rp2||{};const r=S.rp2[s.t.id];if(!r)S.rp2[s.t.id]={st:0,due:addDays(WI[0])};else if(r.due<=day()){r.st++;if(r.st>=WI.length)delete S.rp2[s.t.id];else r.due=addDays(WI[r.st])}}const d=day();s.t.vocab.forEach(([e,f])=>{if(!S.vocab[e])S.vocab[e]={fa:f,box:0,due:d}});save();push();return true}
 function finish(){stopAll();completeLesson();$('#ses').hidden=true;tab='home';render()}
 function finUI(note){const e=$('#fin');if(!e||!ses||!ses.fin)return;const n=due().length,isInt=S.mode=='int';
-e.innerHTML='<div class=okm>✅ درس ثبت شد.'+(note?' '+esc(note):'')+'</div>'+(isInt?'<div class=mut>مرحلهٔ بعد:</div><div class=nv><button class=btn-rev onclick="afGo(\'rev\')">مرور لغت‌ها'+(n?' ('+fa(n)+')':'')+'</button></div>':'');
+e.innerHTML='<div class=okm>✅ درس ثبت شد.'+(note?' '+esc(note):'')+'</div>';
 const b=$('#endb');if(b)b.textContent='بازگشت به صفحهٔ امروز'}
 function autoNext(s){if(S.mode!='int')return;const need=(td().sh||0)<GOAL.lesson,rv=!need&&due().length&&(td().rv||0)<GOAL.rv;if(!need&&!rv)return;let sec=6;
 const tick=()=>{if(ses!==s||$('#ses').hidden||s.cancel)return;if(sec<=0){$('#ses').hidden=true;tab='home';render();if(need){Promise.resolve(todayLesson()).then(()=>{if(ses&&ses!==s&&!ses.fin)startPlay(2)})}else revOpen();return}
@@ -404,17 +421,17 @@ let m='✅ درس ثبت شد',bad=false;
 if(S.url&&S.tg){if(S.tgs[s.t.id])m+=' · قبلاً به تلگرام رفته بود';else{toast(m+' · در حال ارسال به تلگرام…',90000);const ok=await sendBank(s.t);bad=!ok;m+=ok?' و به تلگرام رفت':'؛ ارسال به تلگرام کامل نشد (پایین صفحه را ببین)'}}
 toast(m,bad?12000:5000);if(!bad)autoNext(s)}
 // ---- ساده‌سازی: امروز / گفتگو / بیشتر ----
-function dayNo(){if(!S.t0){S.t0=day();save()}return Math.max(1,Math.floor((new Date(day())-new Date(S.t0))/864e5)+1)}
+function dayNo(){return Math.max(1,S.days.length)}
 // ---- سرعت: صدای چند جملهٔ اول از قبل ساخته شود و درس بعدی پشت‌صحنه آماده شود ----
 const accFor=(t,sp)=>LANG_ID!='en'||S.acc=='off'?'off':(S.acc=='mix'?((t.am&&(t.am[sp||0]||t.am[0]))||'us'):S.acc);
 function warm(t,n){const noQ=LIM.left!=null&&LIM.d==day()&&LIM.left<=0;if(!S.url||!S.g||gBad||noQ||!t||!t.lines)return;t.lines.slice(0,n).forEach(([sp,tx])=>{gAud(tx,voiceFor(t,sp),accFor(t,sp)).catch(()=>{})})}
 // «درس بعدی» همیشه نخستین زیرموضوعِ نخوانده است؛ گروه‌ها به‌طور متوازن جلو می‌روند تا هیچ موضوعی جا نیفتد
 function nextTopic(track){const c=CAT.find(x=>x.id==track)||CAT[0],tp=S.tps||{};
 const pk=ut=>{let best=null;c.g.forEach((g,gi)=>{let d=0,first=-1;g.s.forEach((s,si)=>{const k=c.id+'|'+gi+'|'+si;if(tp[k]>=1||ut.includes(k))d++;else if(first<0)first=si});if(first>=0){const fr=d/g.s.length;if(!best||fr<best.fr)best={fr,gi,si:first}}});return best};
-let b=pk(S.ut||[])||pk([]);
+let b=pk(S.gen.filter(g=>g.sk&&!(S.done&&S.done[g.id])).map(g=>g.sk))||pk([]);
 if(!b){let r=null;c.g.forEach((g,gi)=>g.s.forEach((s,si)=>{if(!r&&tp[c.id+'|'+gi+'|'+si]==1)r={gi,si}}));b=r||{gi:0,si:0}}
 const g=c.g[b.gi],s=g.s[b.si];return{key:c.id+'|'+b.gi+'|'+b.si,topic:g.en+': '+s[0],en:s[0],fa:s[1],gi:b.gi,si:b.si}}
-async function genLesson(track,tries,pick,lvl){const p=pick||nextTopic(track);S.ut=S.ut||[];S.ut.push(p.key);S.ut=S.ut.slice(-300);const lv0=lvl||S.lv;
+async function genLesson(track,tries,pick,lvl){const p=pick||nextTopic(track);const lv0=lvl||S.lv;
 const o=(await apiRetry({a:'gen',track:track,level:lv0,topic:p.topic,avoid:avoidT()},tries)).text;return{id:'g'+Date.now(),track:track,title:o.t,tf:o.tf||'متن ساخته‌شده',level:lv0,lines:o.lines.map((l,i)=>[o.dlg?(i%2?'B':'A'):0,l]),fa:o.fa||[],vocab:o.vocab.map(v=>[v[0],v[1]]),am:newAm(),sk:p.key,tp:p.en,tg:p.fa}}
 let PREP=null;
 function preGen(){if(PREP||!S.url||S.mode!='int'||!ses||!ses.t||ses.t.wk||navigator.onLine===false)return;if(LIM.left!=null&&LIM.d==day()&&LIM.left<40)return;if((td().sh||0)+1>=GOAL.lesson)return;if(S.pre&&S.gen.some(g=>g.id==S.pre&&!S.done[g.id]))return;
@@ -424,7 +441,9 @@ async function genNext(track){const e=$('#ce');let t=null;if(PREP){toast('درس
 const pid=S.pre;S.pre=null;if(pid)t=S.gen.find(x=>x.id==pid&&!S.done[x.id])||null;
 if(!t){toast('در حال ساخت درس بعدی…',60000);try{t=await genLesson(track);S.gen.unshift(t);S.gen=S.gen.slice(0,40)}catch(x){toast('',1);if(e)e.innerHTML=errBox(x,"genNext('"+track+"')");return}}
 S.track=t.track;save();toast('',1);start(t.id)}
-function todayLesson(){if(navigator.vibrate)navigator.vibrate(15);if(S.resume){const rt=allT().find(t=>t.id==S.resume.id);S.resume=null;save();if(rt)return start(rt.id)}if(S.mode=='int'&&(td().sh||0)>=1&&(td().sh||0)<GOAL.lesson){S.track=mixPick('sh');save();if(S.url)return genNext(S.track);return start(next().id)}const c=S.url&&S.coach&&S.cd==day()?S.coach:null;if(c&&c.lid&&allT().find(t=>t.id==c.lid))return start(c.lid);if(c)return coachShadow();start(next().id)}
+// درس نیمه‌کاره: تا تمام نشود، درس تازه ساخته نمی‌شود و برنامه به موضوع بعد نمی‌رود
+function unfin(){const L=S.gen.filter(g=>!g.wk&&g.sk&&g.lines&&g.lines.length&&!(S.done&&S.done[g.id]));return L.length?L[L.length-1]:null}
+function todayLesson(){if(navigator.vibrate)navigator.vibrate(15);if(S.resume){const rt=allT().find(t=>t.id==S.resume.id);S.resume=null;save();if(rt)return start(rt.id)}const un=unfin();if(un){S.track=un.track;save();return start(un.id)}if(S.mode=='int'&&(td().sh||0)>=1&&(td().sh||0)<GOAL.lesson){S.track=mixPick('sh');save();if(S.url)return genNext(S.track);return start(next().id)}const c=S.url&&S.coach&&S.cd==day()?S.coach:null;if(c&&c.lid&&allT().find(t=>t.id==c.lid))return start(c.lid);if(c)return coachShadow();start(next().id)}
 function todayTalk(){if(navigator.vibrate)navigator.vibrate(15);if(!S.url){tab='more';return render()}const c=S.coach&&S.cd==day()?S.coach:null;tab='talk';tStart(nextTalkMode(),'')}
 V.home=()=>{const c=S.url&&S.cd==day()&&S.coach,dn=dayNo();
 return `<h1>امروز</h1><div class="card hero"><b>روز ${fa(dn)}</b>&nbsp;از&nbsp;90<div><small>زنجیرهٔ تمرین: ${fa(streak())} روز</small></div><div class=pbar><i style="width:${Math.min(100,Math.round(dn/90*100))}%"></i></div></div>`
@@ -435,7 +454,7 @@ return `<h1>امروز</h1><div class="card hero"><b>روز ${fa(dn)}</b>&nbsp;�
 V.more=()=>{const n=CAT.reduce((a,c)=>a+c.g.reduce((b,g)=>b+g.s.length,0),0),v=Object.values(S.tps||{}),rd=v.filter(x=>x>=1).length,ck=v.filter(x=>x>=2).length,nl=allT().filter(x=>!x.wk),lc=[0,0,0];nl.forEach(x=>lc[lsState(x)]++);
 return `<div class=stt><div class=s1><b>${fa(S.days.length)}</b><small>روز تمرین</small></div><div class=s2><b>🔥 ${fa(streak())}</b><small>زنجیره</small></div><div class=s3><b>${fa(S.lines)}</b><small>جمله‌ها</small></div><div class=s4><b>${fa(S.mins)}</b><small>دقیقه</small></div></div>
 <div class="card setc"><label class=sw><input type=checkbox ${S.tg?'checked':''} onchange="S.tg=this.checked;save()"><span>هر درس خودکار به تلگرام برود.</span></label><label class=sw><input type=checkbox ${S.vauto!==false?'checked':''} onchange="S.vauto=this.checked;save()"><span>هر درس صدای متفاوت داشته باشد.</span></label><div class=sw><span>🎯 درس در روز</span><div class="chips num">${[3,4,5,6].map(k=>`<button class="${(S.gl||3)==k?'on':''}" onclick="S.gl=${k};save();render()">${k}</button>`).join('')}</div></div></div>
-<details class="card adv" ${S.url?'':'open'}><summary>🔧 تنظیمات فنی <small class=mut>(فقط یک بار لازم است)</small></summary><div class=sub><div>آدرس بک‌اند:</div><input id=ui style=direction:ltr value="${esc(S.url)}"><div class=mut><small>آدرس یدک (اختیاری؛ اگر اصلی قطع بود امتحان می‌شود):</small></div><input id=ui2 style=direction:ltr value="${esc(S.url2)}"><div class=mut><small>پین (اختیاری؛ باید با APP_PIN در Script Properties یکی باشد):</small></div><input id=pin type=password style=direction:ltr value="${esc(S.pin)}"><button class=pri onclick="saveUrl()">ذخیره و تست</button><p id=us></p><button onclick="tG()">🔊 تست صدا</button><p id=us2></p></div><div class=sub><div class=sw><span>🎨 رنگ اپ</span><div class=chips><button class="${S.theme!='can'?'on':''}" onclick="S.theme='pis';save();theme();render()"><span class=dot style="background:#a6d36a"></span>پسته‌ای</button><button class="${S.theme=='can'?'on':''}" onclick="S.theme='can';save();theme();render()"><span class=dot style="background:#ffe25a"></span>قناری</button></div></div></div>${langCard()}<div class=sub>${intCard()}</div></details>
+${lookCard()}<details class="card adv" ${S.url?'':'open'}><summary>🔧 تنظیمات فنی <small class=mut>(فقط یک بار لازم است)</small></summary><div class=sub><div>آدرس بک‌اند:</div><input id=ui style=direction:ltr value="${esc(S.url)}"><div class=mut><small>آدرس یدک (اختیاری؛ اگر اصلی قطع بود امتحان می‌شود):</small></div><input id=ui2 style=direction:ltr value="${esc(S.url2)}"><div class=mut><small>پین (اختیاری؛ باید با APP_PIN در Script Properties یکی باشد):</small></div><input id=pin type=password style=direction:ltr value="${esc(S.pin)}"><button class=pri onclick="saveUrl()">ذخیره و تست</button><p id=us></p><button onclick="tG()">🔊 تست صدا</button><p id=us2></p></div>${langCard()}<div class=sub>${intCard()}</div></details>
 <div class=nvc><button class=nvt onclick="openF('topics',null)"><b>📚 موضوع‌ها</b><small>${fa(n)} زیرموضوع</small></button><div class=chips2><button class="cs" onclick="openF('topics',0)">⚪ ${fa(n-rd)}</button><button class="cs s1" onclick="openF('topics',1)">🟧 ${fa(rd-ck)}</button><button class="cs s2" onclick="openF('topics',2)">✅ ${fa(ck)}</button></div></div>
 <div class=nvc><button class=nvt onclick="openF('lessons',null)"><b>🗂 درس‌های من</b><small>${fa(nl.length)} درس</small></button><div class=chips2><button class="cs" onclick="openF('lessons',0)">⚪ ${fa(lc[0])}</button><button class="cs s1" onclick="openF('lessons',1)">🟧 ${fa(lc[1])}</button><button class="cs s2" onclick="openF('lessons',2)">✅ ${fa(lc[2])}</button></div></div>`};
 // ---- وضعیت هر موضوع/درس: 0 نخوانده، 1 خوانده‌شده، 2 خطایابی‌شده ----
@@ -482,23 +501,24 @@ function sesUI(){const s=ses;$('#ses').hidden=false;$('#ses').innerHTML=`<div><b
 <p id=st class=note ${stm?'':'hidden'}>${esc(stm)}</p>
 <small class=mut>💡 روی هر جمله بزن تا از همان جمله شروع شود؛ با «ترجمه» معنی‌اش را ببین.</small>
 ${s.t.lines.map((l,i)=>`<div onclick="playFrom(${i})"><p class=ln id=l${i}>${l[0]?`<b>${l[0]}:</b> `:''}<span class=etx>${esc(l[1])}</span> <button class=lp onclick="event.stopPropagation();one(${i})">${svg('<path d="M7 4l13 8-13 8z" fill="currentColor"/>',12)}</button><button class="lp trb" onclick="event.stopPropagation();trT(${i})">ترجمه</button><button class=lp id=m${i} ${s.rc&&s.rc[i]?'':'hidden'} onclick="event.stopPropagation();mine(${i})">${svg(IC.talk,12)} صدای من</button><span class=mtb><button class=mtbb onclick="event.stopPropagation();jumpLine(-1)" aria-label="جملهٔ قبلی">⏮</button><button class="mtbb mtp" onclick="event.stopPropagation();ses.playing?pauseHere():playFrom(${i})">${s.playing?'⏹ توقف':'▶ ادامه از اینجا'}</button><button class=mtbb onclick="event.stopPropagation();jumpLine(1)" aria-label="جملهٔ بعدی">⏭</button></span></p><div class=tr id=f${i} ${S.shtr?'':'hidden'}>${esc(fa_(s.t,i)||'ترجمه برای این متن ذخیره نشده.')}</div></div>`).join('')}
-<div id=fbr></div><div id=fin></div><button class=gbtn onclick="fbAll()">خطایابی تلفظ من</button><button class=ybtn onclick="sendBank(ses.t,false,!!S.tgs[ses.t.id]&&confirm('این درس قبلاً به تلگرام رفته است. دوباره بفرستم؟ (مثلاً چون صدای یک جمله ناقص بود)'))">ارسال درس به تلگرام</button><p id=bs class=mut></p><button id=endb class="big finb" onclick="finish()">${s.fin?'بازگشت به صفحهٔ امروز':'پایان درس'}</button></div>`;$('#ses').classList.toggle('hid',!!S.hid);syncPP();finUI()}
+<div id=fbr></div><div id=fin></div><button class=gbtn onclick="fbAll()">خطایابی تلفظ من</button><button class=ybtn onclick="sendBank(ses.t,false,!!S.tgs[ses.t.id]&&confirm('این درس قبلاً به تلگرام رفته است. دوباره بفرستم؟ (مثلاً چون صدای یک جمله ناقص بود)'))">ارسال درس به تلگرام</button><p id=bs class=mut></p><button id=endb class="big finb" onclick="finish()">${s.fin?'بازگشت به صفحهٔ امروز':'پایان درس'}</button></div>`;$('#ses').classList.toggle('hid',!!S.hid);syncPP();finUI();fbWatch()}
+// پیام‌های خطایابی همیشه پایین همهٔ جمله‌ها هستند و صفحه خودکار تا آخرشان پایین می‌رود
+let FBO=null;function fbWatch(){const o=$('#fbr');if(!o)return;if(FBO)FBO.disconnect();FBO=new MutationObserver(()=>{if(!ses||ses.wkOn||!o.firstChild)return;clearTimeout(fbWatch.t);fbWatch.t=setTimeout(()=>{const q=$('#ses');if(q&&!q.hidden)o.scrollIntoView({block:'end',behavior:'smooth'})},120)});FBO.observe(o,{childList:true,subtree:true,characterData:true})}
 
 (()=>{let el=null,t0=0;const off=()=>{if(!el)return;const e=el;el=null;setTimeout(()=>e.classList.remove('pr'),Math.max(0,150-(Date.now()-t0)))};
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button,.ln,.card[onclick]');if(b&&!b.disabled){el=b;t0=Date.now();b.classList.add('pr');if(navigator.vibrate)try{navigator.vibrate(12)}catch(x){}}},{passive:true});
 ['pointerup','pointercancel','touchend','touchcancel'].forEach(n=>document.addEventListener(n,off,{passive:true}))})();
 
 // ---- هدف روزانه، گفتگوی قابل‌پیمایش، ترجمه، ذخیرهٔ خودکار گفتگو ----
-const GOAL={get lesson(){return S.mode=='int'?(S.gl||3):1},get talk(){return S.nt?0:(S.mode=='int'?5:3)},get rv(){return S.mode=='int'?10:0},get ls(){return 0}};
+const GOAL={get lesson(){return S.mode=='int'?(S.gl||3):1},get talk(){return S.nt?0:(S.mode=='int'?5:3)},get rv(){return 0},get ls(){return 0}};
 V.home=()=>{const dn=dayNo(),t=td(),n1=t.sh||0,n2=t.cv||0,c=S.url&&S.cd==day()&&S.coach,isInt=S.mode=='int',nr=due().length,pc=(n,m)=>Math.min(100,Math.round(n/(m||1)*100)),done=n1>=GOAL.lesson&&(t.rv||0)>=GOAL.rv,
 rs=S.resume&&allT().find(x=>x.id==S.resume.id),rd=Object.values(S.tps||{}).filter(x=>x>=1).length,eta=Math.ceil((CATN-rd)/Math.max(1,GOAL.lesson)),
 pre=S.pre&&S.gen.find(g=>g.id==S.pre&&!(S.done&&S.done[g.id])),cl=c&&c.lid&&allT().find(x=>x.id==c.lid);
-let ttl;if(rs)ttl='ادامه: '+rs.title;else if(!S.url)ttl=next().title;else if(n1==0&&cl)ttl=cl.title;else if(n1>=1&&isInt&&pre)ttl=pre.title;else ttl=nextTopic((n1>=1&&isInt)?mixPick('sh'):(c?c.shadow.track:(S.track||'ielts'))).en;
-return `<div class=hm><div class="card hero hhead"><div class=hday><b>روز ${dn}</b><small>از 90</small></div><div class=hst><small>🔥 ${streak()} روز · 📚 ${rd} از ${CATN} موضوع</small><div class=pbar><i style="width:${pc(rd,CATN)}%"></i></div><small>حدود ${eta} روز تا پایان همهٔ موضوع‌ها</small></div></div>`
+const un=unfin();let ttl;if(rs)ttl='ادامه: '+rs.title;else if(un)ttl='ادامه: '+un.title;else if(!S.url)ttl=next().title;else if(n1==0&&cl)ttl=cl.title;else if(n1>=1&&isInt&&pre)ttl=pre.title;else ttl=nextTopic((n1>=1&&isInt)?mixPick('sh'):(c?c.shadow.track:(S.track||'ielts'))).en;
+return `<div class=hm><div class="card hero hhead"><div class=hday><b>${rd}</b><small>درس تمام‌شده</small></div><div class=hst><small>🔥 ${streak()} روز پشت‌سرهم · 📚 ${rd} از ${CATN} موضوع</small><div class=pbar><i style="width:${pc(rd,CATN)}%"></i></div></div></div>`
 +(S.url?'':'<p class=note>برای شروع، آدرس بک‌اند را در «بیشتر» وارد کن.</p>')
 +`<button class="big pri hstart" onclick="todayLesson()"><span class=hs1><span>${n1>=GOAL.lesson?'✓ ':'▶ '}شروع درس امروز</span><small dir=ltr>${n1} / ${GOAL.lesson}</small></span><span class=enl>${esc(ttl)}</span><div class=pbar><i style="width:${pc(n1,GOAL.lesson)}%"></i></div></button><p id=ce class=mut></p>`
 +homeReview()
-+(isInt?`<button class="big btn-rev hrev" onclick="revOpen()"><span>🧠 مرور لغت‌ها${nr?' ('+fa(nr)+')':''}</span><small dir=ltr>${t.rv||0} / ${GOAL.rv}</small></button>`:'')
 +(done?'<div class=okm>هدف امروز کامل شد ✅</div>':'')
 +`<details class="card hstat"><summary><span id=nsum>${netSum()}</span><small>سطح <bdi>${esc(S.lv)}</bdi></small></summary>${homeExtra(c)}</details>`
 +(S.url&&!c?'<p class=mut>برنامهٔ امروز آماده نیست… <button onclick="coachGet()">دوباره</button></p>':'')
@@ -597,10 +617,11 @@ o.innerHTML='<div class=wkp><div class=wkn><button class=wkb onclick="weakOpen('
 +(ses.wkRec?'<div class=wkrec><span class=rdot2></span> در حال ضبط… جمله را بگو؛ وقتی ساکت شوی خودش تمام و بررسی می‌شود.<div class=lvlw><i id=lvl2></i></div></div>':'')
 +'<button class="big pri" onclick="weakCheck('+i+')" '+(canChk?'':'disabled')+'>✅ بررسی و رفع اشکال</button><div id=wkres></div></div>';
 if(sc){const p=o.querySelector('.wkp'),sk=document.querySelector('#ses .stk');if(p){p.style.scrollMarginTop=((sk?sk.offsetHeight:150)+8)+'px';p.scrollIntoView({block:'start',behavior:'smooth'})}}}
-async function weakSay(i,r){clearTimeout(ses.wkAdv);ses.wkPlay=null;stopAll();weakStopMic();const[sp,tx]=ses.t.lines[i];await spk(tx,(ses.rate||1)*r,sp)}
+async function weakSay(i,r){clearTimeout(ses.wkAdv);ses.wkPlay=null;stopAll();weakStopMic();const[sp,tx]=ses.t.lines[i],t0=ses.tok;await spk(tx,(ses.rate||1)*r,sp);
+if(ses&&ses.tok===t0&&ses.wkOn&&(ses.weak||[])[ses.wk0||0]===i&&!ses.wkMic&&ses.wkPlay==null){await wait(250);if(ses.tok===t0&&!ses.wkMic)weakRec(i)}}
 async function weakMine(i){clearTimeout(ses.wkAdv);if(ses.wkPlay===i){ses.wkPlay=null;stopAll();weakDraw();return}stopAll();weakStopMic();if(!ses.rc[i])return;ses.wkPlay=i;weakDraw();try{await playA(ses.rc[i],1)}catch(e){}if(ses.wkPlay===i){ses.wkPlay=null;weakDraw()}}
 async function weakRec(i){if(ses.wkMic){weakStopMic0(i);return}clearTimeout(ses.wkAdv);ses.wkPlay=null;stopAll();let vS=0,vL=0;
-const m=await micOpen(mm=>{const n=Date.now();if(mm>12){if(!vS)vS=n;vL=n}else if(ses.wkMic&&vS&&n-vL>1400&&vL-vS>=600)weakStopMic0(i)});
+const m=await micOpen(mm=>{const n=Date.now();if(mm>8){if(!vS)vS=n;vL=n}else if(ses.wkMic&&vS&&n-vL>1600&&vL-vS>=500)weakStopMic0(i)});
 if(!m){weakMsg('<div class=st>میکروفون در دسترس نیست؛ مجوز میکروفون را چک کن.</div>');return}
 ses.wkMic=m;ses.wkRec=1;ses.wkT=setTimeout(()=>{if(ses.wkMic)weakStopMic0(i)},20000);weakDraw()}
 async function weakStopMic0(i){const m=ses.wkMic;if(!m)return;ses.wkMic=null;ses.wkRec=0;clearTimeout(ses.wkT);const bl=await m.stop();let ok=false;
@@ -705,5 +726,8 @@ return top+`<div id=rvc class="rvcard${RV.show?' flip':''}" onclick="revFlip()">
 +`<p class=mut><small>«می‌دانستم»: لغت دیرتر برمی‌گردد. «نمی‌دانستم»: فردا دوباره می‌آید. اگر اشتباه زدی، «لغت قبلی» آخرین پاسخ را برمی‌گرداند.</small></p>`};
 (function(){const d=document.createElement('div');d.className='sj';d.innerHTML='<button aria-label="بالا">▲</button><button aria-label="پایین">▼</button>';const go=top=>{const q=$('#ses'),el=(q&&!q.hidden)?q:null,h=el?el.scrollHeight:document.documentElement.scrollHeight;(el||window).scrollTo({top:top?0:h,behavior:'smooth'})};d.children[0].onclick=()=>go(1);d.children[1].onclick=()=>go(0);document.body.appendChild(d);let sjT=0;const sjShow=()=>{d.classList.add('on');clearTimeout(sjT);sjT=setTimeout(()=>d.classList.remove('on'),2600)};addEventListener('scroll',sjShow,true);d.addEventListener('pointerdown',sjShow)})();
 setTimeout(()=>{if(S.url&&(S.pend||[]).length&&S.qd!=day())retryPend()},5000);
-theme();speechSynthesis.onvoiceschanged=()=>{if(tab=='more')render()};render();const _cg=()=>{if(S.url&&(S.cd!=day()||(S.coach&&S.coach.local)))coachGet()},_pl=pull();if(S.days.length)_cg();else _pl.then(_cg);
+theme();speechSynthesis.onvoiceschanged=()=>{if(tab=='more')render()};render();
+// برگشت به درس نیمه‌کاره بعد از بستن و دوباره باز کردن برنامه
+try{if(S.live){const lt=allT().find(t=>t.id==S.live.id);if(lt&&!(S.done&&S.done[lt.id])&&lt.lines.length){const f=Math.min(S.live.from||0,lt.lines.length-1);start(lt.id);if(ses&&ses.t&&ses.t.id==lt.id){ses.from=f;syncPP();if(f>0){const e=$('#l'+f);if(e)e.scrollIntoView({block:'center'});setSt('درس نیمه‌کاره‌ات همین‌جاست؛ از جملهٔ '+fa(f+1)+' ادامه بده.')}}}else{S.live=null;save()}}}catch(e){S.live=null}
+const _cg=()=>{if(S.url&&(S.cd!=day()||(S.coach&&S.coach.local)))coachGet()},_pl=pull();if(S.days.length)_cg();else _pl.then(_cg);
 </script></body></html>
