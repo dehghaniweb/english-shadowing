@@ -193,7 +193,7 @@ body.bigcur .ln.cur .etx{font-weight:800;font-size:1.22em;line-height:1.45}body.
 .ttlbox{margin-top:22px;border:1.5px solid var(--can);border-radius:16px;overflow:hidden;background:var(--canl)}
 #ses>div>.ttlbox .enl{margin:0;padding:10px 14px;font-size:17px}
 .ttlfa{padding:9px 14px;background:rgba(47,109,240,.12);border-top:1px solid var(--can);font-size:15px}
-:root[data-theme=night] .ttlfa{background:rgba(255,255,255,.08)}
+:root[data-theme=night] .ttlfa{background:rgba(255,255,255,.22)}
 #ses .gbtn,#ses .ybtn{display:block;width:calc(100% - 80px);margin:10px auto 0 0}
 
 /* v4: compact recording bar at the bottom, orange one-line title */
@@ -206,8 +206,8 @@ body.bigcur .ln.cur .etx{font-weight:800;font-size:1.22em;line-height:1.45}body.
 #ses #st.note{bottom:84px}
 .ttlbox{background:var(--org);border-color:#c76a0c}
 #ses>div>.ttlbox .enl{color:var(--od);white-space:normal;overflow:visible;text-overflow:clip;line-height:1.45;font-size:clamp(11px,3.8vw,17px);padding:9px 14px}
-.ttlfa{background:rgba(0,0,0,.14);border-top:1px solid rgba(0,0,0,.18);color:var(--od);white-space:normal;overflow:visible;text-overflow:clip;line-height:1.6;font-size:clamp(11px,3.6vw,15px);font-weight:700}
-:root[data-theme=night] .ttlfa{background:rgba(0,0,0,.2)}
+.ttlfa{background:rgba(255,255,255,.34);border-top:1px solid rgba(255,255,255,.45);color:var(--od);white-space:normal;overflow:visible;text-overflow:clip;line-height:1.6;font-size:clamp(11px,3.6vw,15px);font-weight:700}
+:root[data-theme=night] .ttlfa{background:rgba(255,255,255,.22)}
 
 /* v5 */
 #ses>div{padding-bottom:96px}
@@ -231,6 +231,7 @@ body.bigcur .ln.cur .etx{font-weight:800;font-size:1.22em;line-height:1.45}body.
 .fbi.wait,.fbi.mute{background:transparent;border:1px dashed var(--line);border-inline-start:5px solid var(--line);color:var(--mut)}
 #fbr .pbar{background:#cdb8f7;margin-top:6px}#fbr .pbar i{background:#7c3aed;transition:width .35s}
 #bgc{z-index:29}#bgc .pbar{background:rgba(255,255,255,.3);margin-top:6px;height:5px}#bgc .pbar i{background:#fff;transition:width .35s}
+.ttlbox{cursor:pointer}.ttlbox.tcur{outline:3px solid #fff;box-shadow:0 0 0 7px rgba(245,138,31,.5)}
 </style></head><body>
 <main id="m"></main><nav id="n"></nav><div id="ses" hidden></div><audio id="sil"></audio>
 <script>
@@ -407,7 +408,7 @@ const TGBUSY={};
 async function sendBank(t,auto,force){const msg=m=>{const o=$('#bs')||$('#ge');if(o)o.innerHTML=m;else if(!auto)setSt(m)};
 while(TGBUSY[t.id])await wait(600);if(t.wk)return true;if(S.tgs[t.id]&&!force){msg('<div class=okm>این درس قبلاً به تلگرام رفته است؛ دوباره فرستاده نمی‌شود.</div>');return true}TGBUSY[t.id]=1;
 try{const am=S.acc=='mix'?((ses&&ses.t==t&&ses.am)||t.am||newAm()):null,ak=k=>(S.acc!='mix'&&ACCX[S.acc])?S.acc:((am&&am[k])||'us'),pk=k=>ACCX[ak(k)][0];
-const L=[],miss=[];let Q=0,QT=0;
+const L=[],miss=[];let Q=0,QT=0,ta='';if(t.title){msg('<div class=st>در حال ساخت صدای عنوان…</div>');try{ta=await gB64(t.title,voiceFor(t,''),ak('0'))}catch(e){}}
 for(let i=0;i<t.lines.length;i++){msg('<div class=st>در حال ساخت صدا: جملهٔ '+fa(i+1)+' از '+fa(t.lines.length)+'…</div>');const sp=t.lines[i][0]||'';let a='';
 try{a=await gB64(t.lines[i][1],voiceFor(t,sp),ak(sp||'0'))}catch(e){miss.push(i+1);if(isQuota(e))Q=1;QT=isQuotaish(e)?1:0}
 L.push({s:sp,e:t.lines[i][1],f:fa_(t,i),a:a})}
@@ -415,17 +416,20 @@ for(let r=0;r<3&&miss.length&&!Q;r++){msg('<div class=st>صدای '+fa(miss.leng
 if(miss.length){delete TGBUSY[t.id];if(Q||QT){flagQuota();if(!(S.pend||[]).includes(t.id))S.pend=(S.pend||[]).concat([t.id]);save();msg('<span class=err>⚠ سهمیهٔ امروز Gemini تمام شد. درس و پیشرفتت ذخیره است و ارسال تلگرام همین درس فردا خودکار انجام می‌شود (یا بعداً دکمه را بزن).</span>');toast('⚠ سهمیهٔ امروز تمام شد؛ فردا از همین‌جا ادامه می‌دهیم.',12000);return false}
 msg('<span class=err>⚠ بعد از ۳ بار تلاش، صدای جملهٔ '+miss.map(x=>fa(x)).join('، ')+' ساخته نشد (احتمالاً سرویس Gemini شلوغ است). فایل ارسال نشد. بعداً دکمهٔ «ارسال درس به تلگرام» را بزن؛ صداهای ساخته‌شده دوباره ساخته نمی‌شوند.</span>');toast('⚠ ارسال به تلگرام کامل نشد؛ بعداً «ارسال درس به تلگرام» را بزن.',12000);return false}
 msg('<div class=st>در حال فرستادن فایل به کانال تلگرام…</div>');
-const r=(await api({a:'bankSend',force:force?1:0,title:t.title,tf:t.tf||'',level:t.level,track:t.track,lines:L,vocab:t.vocab,acc:{A:pk('A'),B:pk('B'),'0':pk(0)}},120000)).info||{};
+const r=(await api({a:'bankSend',force:force?1:0,title:t.title,ta:ta,tf:t.tf||'',level:t.level,track:t.track,lines:L,vocab:t.vocab,acc:{A:pk('A'),B:pk('B'),'0':pk(0)}},120000)).info||{};
 S.tgs[t.id]=1;S.pend=(S.pend||[]).filter(x=>x!=t.id);save();delete TGBUSY[t.id];
 msg('<div class=okm>✅ به کانال رفت:<code class=enl>'+esc(r.name||'')+'</code></div>');return true}catch(e){delete TGBUSY[t.id];msg('<span class=err>'+fx(e.message)+'</span>'+(e.net?'<div>قبل از امتحان دوباره، کانال تلگرام را نگاه کن؛ شاید فایل رسیده باشد.</div>':''));return false}}
 // ---- shadowing session ----
 const SESS={};let ses;const NAMES=['گوش دادن','گوش و تکرار','هم‌زمان','ضبط و بازخورد'];
 function sil(){const a=$('#sil');if(!a.src){const n=8000,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,s)=>[...s].forEach((c,i)=>b[o+i]=c.charCodeAt(0));w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);b.fill(128,44);for(let i=44;i<b.length;i+=400)b[i]=129;a.src=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));a.loop=true;a.volume=.05}return a.play().catch(()=>{})}
 function ms(){if(!('mediaSession' in navigator))return;try{navigator.mediaSession.metadata=new MediaMetadata({title:ses.t.title,artist:'Shadowing'});['pause','stop'].forEach(a=>navigator.mediaSession.setActionHandler(a,stopAll));navigator.mediaSession.setActionHandler('play',play)}catch(e){}}
-function stopAll(){turnOff();if(ses){ses.tok++;ses.playing=false;if(ses.sk)ses.sk()}syncPP();speechSynthesis.cancel();if(cur){cur._stop=1;cur.pause()}$('#sil').pause();if(ses&&ses.nx)ses.nx()}
+function ttlCur(on){const e=document.querySelector('#ses .ttlbox');if(e)e.classList.toggle('tcur',!!on)}
+async function ttlPlay(){if(!ses||!ses.t||!ses.t.title)return;stopAll();const tok=++ses.tok;ttlCur(1);try{await spk(ses.t.title,ses.rate,'')}catch(e){}if(tok===ses.tok)ttlCur(0)}
+function stopAll(){ttlCur(0);turnOff();if(ses){ses.tok++;ses.playing=false;if(ses.sk)ses.sk()}syncPP();speechSynthesis.cancel();if(cur){cur._stop=1;cur.pause()}$('#sil').pause();if(ses&&ses.nx)ses.nx()}
 const mark=i=>{if(i>=0&&ses&&ses.t&&!ses.t.wk&&S.live&&S.live.id==ses.t.id){S.live.from=i;save()}document.querySelectorAll('.ln').forEach((e,j)=>{e.classList.toggle('cur',i==j);if(e.parentNode)e.parentNode.classList.toggle('curw',i==j)});const e=$('#l'+i);if(e&&i>=0){const r=e.getBoundingClientRect(),h=innerHeight;if(r.top<110||r.bottom>h-150)e.scrollIntoView({block:'center',behavior:'smooth'})}};
-async function play(){stopAll();const tok=++ses.tok,L=ses.t.lines;let st0=Math.min(ses.from||0,L.length-1);ses.from=0;ses.playing=true;syncPP();await sil();ms();
-if(S.url&&S.g&&!gBad)(async()=>{for(const[sp,tx]of L){try{await gAud(tx,voiceOf(sp),accOf(sp))}catch(e){}}})();
+async function play(){stopAll();const tok=++ses.tok,L=ses.t.lines;let st0=Math.min(ses.from||0,L.length-1);const wt=ses.wt;ses.wt=false;ses.from=0;ses.playing=true;syncPP();await sil();ms();
+if(S.url&&S.g&&!gBad)(async()=>{for(const[sp,tx]of [...(ses.t.title?[['',ses.t.title]]:[]),...L]){try{await gAud(tx,voiceOf(sp),accOf(sp))}catch(e){}}})();
+if(wt&&st0===0&&ses.t.title){ttlCur(1);try{await spk(ses.t.title,ses.rate,'')}catch(e){}ttlCur(0);if(tok!==ses.tok)return;await wait(700)}
 do{for(let i=st0;i<L.length;i++){if(tok!==ses.tok)return;const[sp,tx]=L[i];ses.ci=i;mark(i);
 if(ses.step==3&&ses.role&&sp==ses.role){await wait(Math.max(2500,tx.length*90));continue}
 const RP=ses.ramp&&ses.step==2,reps=RP?3:(ses.rep||1);
@@ -571,14 +575,14 @@ const sec=Object.keys(nm).filter(k=>by[k]).map((k,ix)=>`<details class=trk ${ix=
 return `<h2 class=h2c style=--hc:#e11d74>🗂 درس‌های من</h2><div class=legend><button class=lg data-f=0 onclick="filtState(0)">⚪ نخوانده ${fa(cnt[0])}</button><button class="lg s1" data-f=1 onclick="filtState(1)">🟧 خوانده ${fa(cnt[1])}</button><button class="lg s2" data-f=2 onclick="filtState(2)">✅ خطایابی ${fa(cnt[2])}</button></div><div id=llist>${sec||'<p class=mut>هنوز درسی نیست.</p>'}</div>`};
 // توقف روی یک جمله → «ادامه» از همان جمله؛ لمس هر جمله → پخش از همان جمله به بعد
 function pauseHere(){stopAll();if(ses){ses.from=0;syncPP()}}
-function playFrom(i){if(!ses||!ses.t)return;ses.from=i;startPlay(ses.step==3?3:2)}
-function startPlay(st){if(navigator.vibrate)navigator.vibrate(15);ses.step=st;play()}
+function playFrom(i){if(!ses||!ses.t)return;ses.from=i;ses.nt=1;startPlay(ses.step==3?3:2)}
+function startPlay(st){if(navigator.vibrate)navigator.vibrate(15);ses.step=st;ses.wt=!ses.nt&&!(ses.from>0);ses.nt=0;play()}
 function syncMtb(){document.querySelectorAll('.mtp').forEach(b=>{b.textContent=ses&&ses.playing?'⏹ توقف':'▶ ادامه'})}
 function setRep(n,b){ses.rep=n;S.rep=n;save();b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}
 function idleCur(){if(!ses||ses.playing||!ses.t||document.querySelector('.ln.cur'))return;const e=$('#l'+(ses.ci||0))||$('#l0');if(!e)return;e.classList.add('cur');if(e.parentNode)e.parentNode.classList.add('curw')}
 function syncPP(){syncMtb();idleCur();const b=$('#ctl');if(!b||!ses)return;b.className=ses.playing?'':'idle';b.innerHTML=ses.playing?'<button id=pp class="b-st" onclick="pauseHere()"><span>⏹</span>توقف</button><button class="b-pv" onclick="jumpLine(-1)"><span>⏮</span>قبلی</button><button class="b-rp" onclick="jumpLine(0)"><span>🔁</span>تکرار</button><button class="b-nx" onclick="jumpLine(1)"><span>⏭</span>بعدی</button>':(ses.from>0?'<button id=pp class=pri onclick="startPlay(2)">▶ ادامه از جملهٔ '+fa(ses.from+1)+' · گوش و تکرار</button><button onclick="startPlay(3)">👂 فقط گوش دادن از جملهٔ '+fa(ses.from+1)+'</button><button class=b-rs onclick="ses.from=0;syncPP()">↺ از اول شروع کن</button>':'<button id=pp class=pri onclick="startPlay(2)">▶ گوش و تکرار</button><button onclick="startPlay(3)">👂 فقط گوش دادن</button>')}
 function sesUI(){const s=ses;$('#ses').hidden=false;$('#ses').innerHTML=`<div><button class=bk onclick="goBack()">${svg('<path d="M9 6l6 6-6 6"/>',20)}<span>بازگشت</span></button>
-<div class=ttlbox><span class=enl><b>${esc(s.t.title)}</b></span><div class=ttlfa dir=auto>${tfo(s.t)}</div></div>
+<div class=ttlbox onclick="ttlPlay()"><span class=enl><b>${esc(s.t.title)}</b></span><div class=ttlfa dir=auto>${tfo(s.t)}</div></div>
 <div class=stk><div id=turn class=turn hidden><span id=rdot class=rdot hidden></span>${svg(IC.talk,20)}<b id=tt>حالا تو بگو</b><button onclick="ses.sk&&ses.sk()">رد شو</button><div id=lvlw class=lvl hidden><i id=lvl></i></div><div class=bar><i id=tbar></i></div></div></div>
 <div class=sethd><details class="card opts"><summary>⚙️ تنظیمات</summary><button type=button class=xcl aria-label="بستن" onclick="event.preventDefault();event.stopPropagation();this.closest('details').open=false">✕</button><label class=sw><input type=checkbox ${s.rate<1?'checked':''} onchange="ses.rate=this.checked?.8:1;S.rate=ses.rate;save()"><span>🐢 آهسته‌تر پخش شود.</span></label><label class=sw><input type=checkbox ${S.shtr?'checked':''} onchange="S.shtr=this.checked;save();document.querySelectorAll('#ses .tr').forEach(e=>e.hidden=!S.shtr)"><span>🌐 ترجمهٔ فارسی همهٔ جمله‌ها نشان داده شود.</span></label><div class=sw><span>🔁 تکرار هر جمله</span><span class=seg3>${[1,2,3].map(n=>`<button type=button class="${s.rep==n?'on':''}" onclick="setRep(${n},this)">${fa(n)}×</button>`).join('')}</span></div><label class=sw><input type=checkbox ${s.step==3?'checked':''} onchange="ses.step=this.checked?3:2"><span>👂 فقط گوش دادن (بدون نوبت صحبت من).</span></label><label class=sw><input type=checkbox ${S.hid?'checked':''} onchange="S.hid=this.checked;save();$('#ses').classList.toggle('hid',!!S.hid)"><span>🙈 مخفی‌کردن متن انگلیسی (با دکمهٔ «ترجمه» دیده می‌شود).</span></label><label class=sw><input type=checkbox ${S.vad?'checked':''} onchange="S.vad=this.checked;save()"><span>⏱ ضبط وقتی حرفم تمام شد خودکار تمام شود.</span></label></details>
 <p class="limx mut">${esc(limHtml())}</p></div>
